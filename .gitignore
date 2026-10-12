@@ -17,3 +17,6 @@ coverage/
 # OS and editor files
 .DS_Store
 Thumbs.db
+
+# Wrangler local state
+.wrangler/
