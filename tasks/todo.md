@@ -20,8 +20,8 @@ Chi tiết từng task: xem `tasks/plan.md`.
 - [ ] Checkpoint C: Success Criteria 1-9, thử `demo-test.html`, người dùng xem lại
 
 ## Giai đoạn 4: Deploy
-- [ ] T9: Workflow Static Web Apps (S)
-- [ ] Người dùng: tạo repo GitHub, tạo SWA (gói Free, nguồn "Other"), thêm secret `AZURE_STATIC_WEB_APPS_API_TOKEN`
+- [ ] T9: Workflow deploy lên Cloudflare Workers (S). Hiện deploy tay bằng `npx wrangler@4 deploy` sau `npm run build`
+- [x] Repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public); Worker `m365copilot-usecase-lib` trên Cloudflare đã deploy thử, 40/40 e2e pass trên URL thật (`BASE_URL=... npx playwright test`)
 - [ ] T10: Mở PR và kiểm tra bản preview, hỏi trước khi push (XS)
 - [ ] Checkpoint D: đạt cả 10 Success Criteria
 

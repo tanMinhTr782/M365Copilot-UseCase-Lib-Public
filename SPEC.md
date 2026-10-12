@@ -1,6 +1,6 @@
 # Spec: Thư viện kịch bản Copilot (phiên bản end-user)
 
-> Trạng thái: **Đã duyệt** (2026-10-12). Bản trước duyệt 2026-10-11; bản này đổi stack sang Astro + TypeScript, hosting giữ Azure Static Web Apps.
+> Trạng thái: **Đã duyệt** (2026-10-12). Bản trước duyệt 2026-10-11; bản này đổi stack sang Astro + TypeScript. 2026-10-12: hosting chuyển từ Azure Static Web Apps sang **Cloudflare Workers (static assets)**; các mục nói về Azure bên dưới chờ viết lại cùng T9.
 > Thư mục dự án: `D:\OdiaD\Hope\copilot-usecase-library` (dự án riêng, tách khỏi `copilot-lab`)
 > Thiết kế tham chiếu: https://claude.ai/artifact/BH8xwKQZYBUStHFQVbhNPT (trang "End-user")
 
@@ -33,7 +33,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 
 1. **Mỗi kịch bản là đúng 1 file HTML độc lập** tại `public/scenarios/<slug>.html`. CSS, JS và nội dung nằm hết trong file đó. Markdown được nhúng trong các khối `<script type="text/markdown">` và render bằng `marked`, nên không cần `fetch()` file khác và file mở được trực tiếp từ ổ đĩa. Astro chép nguyên file sang `dist/scenarios/<slug>.html`, không sửa gì. Lab hiện tại không có ảnh; nếu sau này cần ảnh thì nhúng base64 hoặc đặt trong `public/assets/img/` (phục vụ tại `/assets/img/`).
 2. **Trang thư viện được dựng sẵn thành HTML tĩnh lúc build.** Astro đọc metadata của mọi kịch bản, kiểm tra hợp lệ, rồi sinh `/index.html` có sẵn danh sách. JavaScript trên trình duyệt chỉ thêm tìm kiếm.
-3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên một tài nguyên **Azure Static Web Apps** mới bằng GitHub Actions. Không có code chạy phía server.
+3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên **Cloudflare Workers (static assets)**, Worker tên `m365copilot-usecase-lib`, cấu hình ở `wrangler.jsonc`. Worker `cloudflare/worker.js` chỉ chạy khi không có file khớp và chỉ để trả `/index.html` cho `/`: `html_handling: "none"` giữ nguyên URL `/scenarios/<slug>.html` (mặc định Cloudflare chuyển hướng 307 sang `/scenarios/<slug>`).
 4. Giao diện theo bản thiết kế đã duyệt. Phông chữ chuyển sang **Be Vietnam Pro**, thay cho Inter, trên toàn bộ site (cả trang thư viện lẫn trang kịch bản).
 
 ## Tech Stack
@@ -305,7 +305,7 @@ Test đặt trong `tests/`, fixture trong `tests/fixtures/`. Không đặt mục
 
 ## Quyết định đã chốt
 
-- **Repo và hosting:** dùng repo GitHub mới và một tài nguyên **Azure Static Web Apps** mới, ở địa chỉ riêng. Site `copilot-lab` vẫn chạy song song, nên không cần chuyển hướng link cũ `/#lab-1`. Khi tạo SWA, chọn nguồn deploy **"Other"** để Azure không tự commit thêm một workflow trùng.
+- **Repo và hosting:** repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public) và Cloudflare Workers ở địa chỉ riêng. Site `copilot-lab` vẫn chạy song song, nên không cần chuyển hướng link cũ `/#lab-1`. 
 - **Khởi tạo git:** commit đầu tiên (khung dự án, `SPEC.md`, `tasks/`) lên `main`; mọi việc sau làm trên nhánh `feat/library-v1`.
 - **Stack:** Astro + TypeScript, có dependency npm theo danh sách đã duyệt.
 - **Trang tổng quan của Hands-on Lab:** giai đoạn 1 chỉ chuyển nguyên trạng và thêm breadcrumb. Thiết kế lại theo artboard "Kịch bản" để sang giai đoạn 2.
