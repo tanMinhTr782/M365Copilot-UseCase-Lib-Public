@@ -1,0 +1,29 @@
+# Việc cần làm
+
+Chi tiết từng task: xem `tasks/plan.md`.
+
+## Giai đoạn 1: Nền tảng
+- [x] T1: Khung dự án (Astro, TypeScript, Vitest, Playwright, git) (M)
+- [ ] T2: Đọc metadata và hiện danh sách trên `/` (M)
+- [ ] T3: Kiểm tra hợp lệ, gom lỗi, bản nháp, ẩn, sắp xếp (M)
+- [ ] Checkpoint A: mọi lệnh check/test/build/e2e pass, người dùng xem lại
+
+## Giai đoạn 2: Hands-on Lab
+- [ ] T4: Gộp Hands-on Lab thành một file, giữ nguyên chức năng, thêm metadata (M)
+- [ ] T5: Breadcrumb và phông Be Vietnam Pro cho lab (S)
+- [ ] Checkpoint B: Success Criteria 1 và 6, người dùng xem lại
+
+## Giai đoạn 3: Trang thư viện
+- [ ] T6: Giao diện thư viện theo thiết kế (L)
+- [ ] T7: Tìm kiếm không dấu, số lượng kết quả, trạng thái rỗng (M)
+- [ ] T8: Lọc theo ứng dụng (S)
+- [ ] Checkpoint C: Success Criteria 1-9, thử `demo-test.html`, người dùng xem lại
+
+## Giai đoạn 4: Deploy
+- [ ] T9: Workflow Static Web Apps (S)
+- [ ] Người dùng: tạo repo GitHub, tạo SWA (gói Free, nguồn "Other"), thêm secret `AZURE_STATIC_WEB_APPS_API_TOKEN`
+- [ ] T10: Mở PR và kiểm tra bản preview, hỏi trước khi push (XS)
+- [ ] Checkpoint D: đạt cả 10 Success Criteria
+
+## Chờ người dùng trả lời
+- [ ] Tên repo GitHub (cần trước T10)
