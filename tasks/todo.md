@@ -4,24 +4,24 @@ Chi tiết từng task: xem `tasks/plan.md`.
 
 ## Giai đoạn 1: Nền tảng
 - [x] T1: Khung dự án (Astro, TypeScript, Vitest, Playwright, git) (M)
-- [ ] T2: Đọc metadata và hiện danh sách trên `/` (M)
-- [ ] T3: Kiểm tra hợp lệ, gom lỗi, bản nháp, ẩn, sắp xếp (M)
+- [x] T2: Đọc metadata và hiện danh sách trên `/` (M). Đã làm luôn: đủ luật trong schema, gom lỗi kèm đường dẫn, bỏ qua file `_`
+- [x] T3: Test đủ mọi nhánh kiểm tra, ẩn `hidden`, sắp xếp, thông báo lỗi gọn (bỏ stack trace) (M)
 - [ ] Checkpoint A: mọi lệnh check/test/build/e2e pass, người dùng xem lại
 
 ## Giai đoạn 2: Hands-on Lab
-- [ ] T4: Gộp Hands-on Lab thành một file, giữ nguyên chức năng, thêm metadata (M)
-- [ ] T5: Breadcrumb và phông Be Vietnam Pro cho lab (S)
+- [x] T4: Gộp Hands-on Lab thành một file, giữ nguyên chức năng, thêm metadata (M). `marked` ghim 15.0.12 (bản CDN đang phục vụ); thêm handler chặn link `href="#"` đổi hash
+- [x] T5: Breadcrumb và phông Be Vietnam Pro cho lab (S). Kèm: hết cuộn ngang ở 375px, sửa các lỗi axe có sẵn từ site cũ (`--text-tertiary` → #647080 theo lựa chọn của người dùng, nhãn cho `<nav>`, gạch chân link trong đoạn văn, chữ file demo chưa có link)
 - [ ] Checkpoint B: Success Criteria 1 và 6, người dùng xem lại
 
 ## Giai đoạn 3: Trang thư viện
-- [ ] T6: Giao diện thư viện theo thiết kế (L)
-- [ ] T7: Tìm kiếm không dấu, số lượng kết quả, trạng thái rỗng (M)
-- [ ] T8: Lọc theo ứng dụng (S)
+- [x] T6: Giao diện thư viện theo thiết kế (L)
+- [x] T7: Tìm kiếm không dấu, số lượng kết quả, trạng thái rỗng (M)
+- [x] T8: Lọc theo ứng dụng (S). Sau đó đã bỏ theo yêu cầu: quá nhiều ô, tìm theo tên app thay thế
 - [ ] Checkpoint C: Success Criteria 1-9, thử `demo-test.html`, người dùng xem lại
 
 ## Giai đoạn 4: Deploy
-- [ ] T9: Workflow Static Web Apps (S)
-- [ ] Người dùng: tạo repo GitHub, tạo SWA (gói Free, nguồn "Other"), thêm secret `AZURE_STATIC_WEB_APPS_API_TOKEN`
+- [ ] T9: Workflow deploy lên Cloudflare Workers (S). Hiện deploy tay bằng `npx wrangler@4 deploy` sau `npm run build`
+- [x] Repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public); Worker `m365copilot-usecase-lib` trên Cloudflare đã deploy thử, 40/40 e2e pass trên URL thật (`BASE_URL=... npx playwright test`)
 - [ ] T10: Mở PR và kiểm tra bản preview, hỏi trước khi push (XS)
 - [ ] Checkpoint D: đạt cả 10 Success Criteria
 

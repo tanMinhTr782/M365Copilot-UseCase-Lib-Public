@@ -1,14 +1,38 @@
 ---
-// Placeholder library page; replaced by the real layout in later tasks
+import { getCollection } from 'astro:content';
+import EmptyState from '../components/EmptyState.astro';
+import ScenarioRow from '../components/ScenarioRow.astro';
+import SearchBox from '../components/SearchBox.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { countLabel, listedScenarios } from '../lib/catalog';
+
+const scenarios = listedScenarios((await getCollection('scenarios')).map(entry => entry.data));
+const description = 'Hướng dẫn từng bước để dùng Copilot trong công việc hằng ngày.';
 ---
-<!doctype html>
-<html lang="vi">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Thư viện Copilot</title>
-    </head>
-    <body>
-        <h1>Thư viện kịch bản Copilot</h1>
-    </body>
-</html>
+<BaseLayout title="Thư viện Copilot" description={description}>
+    <main class="library">
+        <div class="library-intro">
+            <h1>Thư viện kịch bản Copilot</h1>
+            <p>{description}</p>
+        </div>
+
+        {scenarios.length === 0 ? (
+            <p>Chưa có kịch bản nào.</p>
+        ) : (
+            <>
+                <SearchBox />
+                <p class="result-count" aria-live="polite" data-result-count>{countLabel(scenarios.length)}</p>
+                <ul class="scenario-list" data-scenario-list>
+                    {scenarios.map(scenario => <ScenarioRow scenario={scenario} />)}
+                </ul>
+                <EmptyState />
+            </>
+        )}
+    </main>
+</BaseLayout>
+
+<script>
+    import { initLibrary } from '../scripts/library';
+
+    initLibrary();
+</script>

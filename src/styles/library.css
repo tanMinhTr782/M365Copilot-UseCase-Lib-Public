@@ -1,0 +1,271 @@
+/* === Base === */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--blue);
+}
+
+a:hover {
+    color: var(--blue-strong);
+}
+
+:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* === Header and footer === */
+.site-header {
+    background: var(--ink);
+    color: var(--white);
+}
+
+.site-header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--sp-3) var(--sp-6);
+    display: flex;
+    align-items: center;
+}
+
+.site-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tap);
+    color: var(--white);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.site-logo:hover {
+    color: var(--white);
+}
+
+.site-logo:focus-visible {
+    outline-color: var(--white);
+}
+
+.site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.site-footer-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--sp-5) var(--sp-6);
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* === Page === */
+.library {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--sp-10) var(--sp-6) var(--sp-18);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    flex: 1 0 auto;
+}
+
+.library-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.library-intro h1 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.library-intro p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-secondary);
+}
+
+/* === Search === */
+.search-box {
+    position: relative;
+    display: flex;
+}
+
+.search-box svg {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.search-box input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 48px;
+    padding: 0 var(--sp-4) 0 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+}
+
+.search-box input:focus-visible {
+    outline-offset: 1px;
+}
+
+/* === Result count === */
+/* Sits closer to the list it counts than to the search box */
+.result-count {
+    margin: 0 0 calc(var(--sp-3) - var(--sp-6));
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* === Scenario list === */
+.scenario-list,
+.empty-state {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.scenario-row + .scenario-row {
+    border-top: 1px solid var(--border);
+}
+
+.scenario-link {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-5) var(--sp-6);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.scenario-link:hover {
+    color: var(--text);
+    background: var(--bg);
+}
+
+.scenario-link:focus-visible {
+    outline-offset: -2px;
+}
+
+.scenario-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-wrap: anywhere;
+}
+
+.scenario-text h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--blue);
+}
+
+.scenario-link:hover h2 {
+    text-decoration: underline;
+}
+
+.scenario-text p {
+    margin: 0;
+    font-size: 15px;
+}
+
+.scenario-text .scenario-info {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.scenario-link svg {
+    flex: 0 0 auto;
+    color: var(--icon-muted);
+}
+
+/* === Empty state === */
+.empty-state {
+    padding: var(--sp-10) var(--sp-6);
+    text-align: center;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+.empty-state .empty-title {
+    margin-bottom: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* === Phones === */
+@media (max-width: 480px) {
+    .site-header-inner,
+    .site-footer-inner,
+    .library {
+        padding-left: var(--sp-4);
+        padding-right: var(--sp-4);
+    }
+
+    .library {
+        padding-top: var(--sp-6);
+    }
+
+    .library-intro h1 {
+        font-size: 24px;
+    }
+
+    .scenario-link {
+        padding: var(--sp-4);
+    }
+}

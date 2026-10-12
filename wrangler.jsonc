@@ -1,0 +1,12 @@
+// Cloudflare Workers static assets: serves the Astro build in dist/
+{
+    "name": "m365copilot-usecase-lib",
+    "compatibility_date": "2026-10-01",
+    "main": "cloudflare/worker.js",
+    "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        // Keep /scenarios/<slug>.html as the public URL (the default 307-redirects it to /scenarios/<slug>)
+        "html_handling": "none"
+    }
+}
