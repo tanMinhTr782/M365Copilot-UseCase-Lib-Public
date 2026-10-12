@@ -175,6 +175,27 @@ test('passes axe checks on the agenda and every part', async ({ page }) => {
     }
 });
 
+test('needs no script from another site', async ({ page }) => {
+    const errors = trackErrors(page);
+    // Content is HTML already in the page, so blocking every script download changes nothing
+    await page.route('**/*', route => (route.request().resourceType() === 'script' ? route.abort() : route.continue()));
+    await page.goto(`${LAB_URL}#lab-2`);
+    await expect(page.locator('script[src]')).toHaveCount(0);
+    await expect(page.locator('.prompt-card').first()).toBeVisible();
+    expect(errors).toEqual([]);
+});
+
+test.describe('with JavaScript off', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('every part can still be read', async ({ page }) => {
+        await page.goto(LAB_URL);
+        for (const { key } of PARTS) {
+            await expect(page.locator(`#md-${key} h1`)).toBeVisible();
+        }
+    });
+});
+
 test('works when opened straight from disk', async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto(`${LAB_FILE}#lab-2`);
