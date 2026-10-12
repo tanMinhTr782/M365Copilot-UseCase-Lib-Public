@@ -10,7 +10,7 @@ Chi tiết từng task: xem `tasks/plan.md`.
 
 ## Giai đoạn 2: Hands-on Lab
 - [x] T4: Gộp Hands-on Lab thành một file, giữ nguyên chức năng, thêm metadata (M). `marked` ghim 15.0.12 (bản CDN đang phục vụ); thêm handler chặn link `href="#"` đổi hash
-- [ ] T5: Breadcrumb và phông Be Vietnam Pro cho lab (S)
+- [x] T5: Breadcrumb và phông Be Vietnam Pro cho lab (S). Kèm: hết cuộn ngang ở 375px, sửa các lỗi axe có sẵn từ site cũ (`--text-tertiary` → #647080 theo lựa chọn của người dùng, nhãn cho `<nav>`, gạch chân link trong đoạn văn, chữ file demo chưa có link)
 - [ ] Checkpoint B: Success Criteria 1 và 6, người dùng xem lại
 
 ## Giai đoạn 3: Trang thư viện

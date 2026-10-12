@@ -36,7 +36,7 @@
     --surface-alt: #f8fafc;
     --text: #16202c;         /* body (~13:1 on white) */
     --text-secondary: #55606e; /* ~5.4:1 */
-    --text-tertiary: #8a94a2;
+    --text-tertiary: #647080; /* ~4.8:1 on the break row (was #8a94a2, below AA) */
     --border: #e2e7ee;
     --border-strong: #ccd5df;
 
@@ -65,7 +65,7 @@
     --radius: 10px;
     --radius-lg: 14px;
 
-    --font: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font: 'Be Vietnam Pro', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
     --header-height: 60px;
 
@@ -159,6 +159,48 @@ a:hover {
 .nav-link.active {
     background: rgba(28, 95, 176, 0.28);
     color: #fff;
+}
+
+/* === Breadcrumb (back to the library) === */
+.breadcrumb {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--sp-6);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+}
+
+.breadcrumb-inner li {
+    flex-shrink: 0;
+    line-height: 44px;
+}
+
+/* The current page gives way first: on narrow screens it ends in "..." */
+.breadcrumb-inner [aria-current="page"] {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text-secondary);
+}
+
+.breadcrumb-inner li + li::before {
+    content: "/" / "";
+    margin: 0 var(--sp-2);
+    color: var(--text-secondary);
+}
+
+.breadcrumb-inner a {
+    display: inline-block;
+    font-weight: 600;
 }
 
 /* === Main === */
@@ -486,6 +528,13 @@ a:hover {
     color: var(--blue);
 }
 
+/* Links inside running text need more than colour to stand out */
+.module-content p a,
+.module-content li a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .module-content hr {
     border: none;
     border-top: 1px solid var(--border);
@@ -792,9 +841,13 @@ a:hover {
     outline-offset: -2px;
 }
 
+/* Fade only the icon: faded text would fall below AA contrast */
 .download-item--placeholder {
     cursor: not-allowed;
-    opacity: 0.6;
+}
+
+.download-item--placeholder .download-icon {
+    opacity: 0.5;
 }
 
 .download-item--placeholder:hover {
@@ -1006,7 +1059,17 @@ a:hover {
     }
 
     .module-container {
-        grid-template-columns: 1fr;
+        /* minmax(0, ...) so wide content cannot stretch the page past the screen */
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .module-content {
+        overflow-wrap: anywhere;
+    }
+
+    .module-content table {
+        display: block;
+        overflow-x: auto;
     }
 
     .module-sidebar {
@@ -1025,9 +1088,33 @@ a:hover {
         font-size: 1.8rem;
     }
 }
+
+/* Narrow phones: tighten the header so logo and nav fit without sideways scroll */
+@media (max-width: 480px) {
+    .header-inner,
+    .breadcrumb-inner {
+        padding: 0 var(--sp-4);
+    }
+
+    .header-inner {
+        gap: var(--sp-2);
+    }
+
+    .logo {
+        gap: var(--sp-2);
+        font-size: 14px;
+    }
+
+    .nav-link {
+        padding: var(--sp-2);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+}
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
     <header class="site-header">
@@ -1038,12 +1125,19 @@ a:hover {
                 </svg>
                 <span>Copilot 365 Training</span>
             </div>
-            <nav class="header-nav">
+            <nav class="header-nav" aria-label="Điều hướng chính">
                 <a href="#" class="nav-link active" data-view="home">Trang ch&#7911;</a>
                 <a href="#" class="nav-link" data-view="agenda">L&#7883;ch tr&#236;nh</a>
             </nav>
         </div>
     </header>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol class="breadcrumb-inner">
+            <li><a href="/">Thư viện</a></li>
+            <li aria-current="page">Microsoft 365 Copilot - Hands-on Lab</li>
+        </ol>
+    </nav>
 
     <main class="main-content">
         <!-- Home / Agenda View -->
@@ -1137,7 +1231,7 @@ a:hover {
                     <div class="sidebar-header">
                         <a href="#" onclick="showHome()" class="back-link">&larr; Quay l&#7841;i l&#7883;ch tr&#236;nh</a>
                     </div>
-                    <nav class="module-nav" id="module-nav">
+                    <nav class="module-nav" id="module-nav" aria-label="Các phần của buổi học">
                         <!-- Populated by JS -->
                     </nav>
                 </div>

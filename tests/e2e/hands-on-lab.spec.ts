@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const LAB_URL = '/scenarios/m365-copilot-hands-on-lab.html';
@@ -85,6 +86,61 @@ test('hash navigation opens a part and going back shows the agenda', async ({ pa
 
     await page.evaluate(() => { window.location.hash = ''; });
     await expect(page.locator('#home-view')).toBeVisible();
+});
+
+test('breadcrumb shows on both views and leads back to the library', async ({ page }) => {
+    await page.goto(LAB_URL);
+    const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(breadcrumb).toContainText('Thư viện');
+    await expect(breadcrumb).toContainText('Microsoft 365 Copilot - Hands-on Lab');
+
+    await page.locator('#home-view .agenda-row a').first().click();
+    await expect(page.locator('#module-view')).toBeVisible();
+    const home = breadcrumb.getByRole('link', { name: 'Thư viện' });
+    await expect(home).toBeVisible();
+    const box = await home.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+
+    await home.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('h1')).toHaveText('Thư viện kịch bản Copilot');
+});
+
+test('uses Be Vietnam Pro and never loads Inter', async ({ page }) => {
+    const fontRequests: string[] = [];
+    page.on('request', request => {
+        if (request.url().includes('fonts.g')) fontRequests.push(request.url());
+    });
+    await page.goto(LAB_URL);
+    await page.evaluate(() => document.fonts.ready);
+
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Be Vietnam Pro"?,/);
+    expect(await page.evaluate(() => document.fonts.check('16px "Be Vietnam Pro"', 'Tiếng Việt'))).toBe(true);
+    expect(fontRequests.some(url => url.includes('Be+Vietnam+Pro'))).toBe(true);
+    expect(fontRequests.filter(url => /Inter/.test(url))).toEqual([]);
+});
+
+test('has no horizontal scroll at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const hash of ['', ...PARTS.map(part => `#${part.key}`)]) {
+        await page.goto('about:blank');
+        await page.goto(`${LAB_URL}${hash}`);
+        await page.evaluate(() => document.fonts.ready);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `overflow at ${hash || 'agenda'}`).toBe(0);
+    }
+});
+
+test('passes axe checks on the agenda and every part', async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const hash of ['', ...PARTS.map(part => `#${part.key}`)]) {
+        await page.goto('about:blank');
+        await page.goto(`${LAB_URL}${hash}`);
+        await page.evaluate(() => document.fonts.ready);
+        const results = await new AxeBuilder({ page }).analyze();
+        const summary = results.violations.map(violation => `${violation.id} (${violation.nodes.length})`);
+        expect(summary, `axe at ${hash || 'agenda'}`).toEqual([]);
+    }
 });
 
 test('works when opened straight from disk', async ({ page }) => {
