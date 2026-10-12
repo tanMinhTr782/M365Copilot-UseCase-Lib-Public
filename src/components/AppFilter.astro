@@ -1,0 +1,17 @@
+---
+import { appLabel } from '../lib/catalog';
+import type { AppId } from '../lib/scenario-schema';
+
+interface Props {
+    apps: AppId[];
+}
+
+const { apps } = Astro.props;
+---
+<!-- Hidden until the library script runs, so it never shows without JavaScript -->
+<div class="app-filter" role="group" aria-label="Lọc theo ứng dụng" data-library-control hidden>
+    <button type="button" class="app-chip" aria-pressed="true" data-app="all">Tất cả</button>
+    {apps.map(app => (
+        <button type="button" class="app-chip" aria-pressed="false" data-app={app}>{appLabel(app)}</button>
+    ))}
+</div>

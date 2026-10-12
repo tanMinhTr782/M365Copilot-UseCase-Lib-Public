@@ -14,9 +14,9 @@ Chi tiết từng task: xem `tasks/plan.md`.
 - [ ] Checkpoint B: Success Criteria 1 và 6, người dùng xem lại
 
 ## Giai đoạn 3: Trang thư viện
-- [ ] T6: Giao diện thư viện theo thiết kế (L)
-- [ ] T7: Tìm kiếm không dấu, số lượng kết quả, trạng thái rỗng (M)
-- [ ] T8: Lọc theo ứng dụng (S)
+- [x] T6: Giao diện thư viện theo thiết kế (L)
+- [x] T7: Tìm kiếm không dấu, số lượng kết quả, trạng thái rỗng (M)
+- [x] T8: Lọc theo ứng dụng (S)
 - [ ] Checkpoint C: Success Criteria 1-9, thử `demo-test.html`, người dùng xem lại
 
 ## Giai đoạn 4: Deploy

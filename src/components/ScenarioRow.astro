@@ -1,0 +1,22 @@
+---
+import { infoLine, searchText } from '../lib/catalog';
+import type { Scenario } from '../lib/scenario-schema';
+
+interface Props {
+    scenario: Scenario;
+}
+
+const { scenario } = Astro.props;
+---
+<li class="scenario-row" data-scenario-row data-search={searchText(scenario)} data-apps={scenario.apps.join(' ')}>
+    <a class="scenario-link" href={scenario.url}>
+        <div class="scenario-text">
+            <h2>{scenario.title}</h2>
+            <p>{scenario.description}</p>
+            <p class="scenario-info">{infoLine(scenario)}</p>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </a>
+</li>

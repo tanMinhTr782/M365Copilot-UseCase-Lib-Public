@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { listedScenarios, sortScenarios } from '../../src/lib/catalog';
+import {
+    APP_ORDER,
+    appLabel,
+    availableApps,
+    countLabel,
+    filterByApp,
+    formatDuration,
+    infoLine,
+    listedScenarios,
+    matchesQuery,
+    normalize,
+    searchText,
+    sortScenarios,
+} from '../../src/lib/catalog';
 import type { Scenario } from '../../src/lib/scenario-schema';
 
 // A scenario with only the fields under test set
@@ -69,5 +82,95 @@ describe('listedScenarios', () => {
             scenario('a', 'A'),
         ]);
         expect(result.map(item => item.slug)).toEqual(['a', 'b']);
+    });
+});
+
+describe('formatDuration', () => {
+    it.each([
+        [45, '45 phút'],
+        [60, '1 giờ'],
+        [120, '2 giờ'],
+        [160, '2 giờ 40 phút'],
+    ])('%i -> %s', (minutes, expected) => {
+        expect(formatDuration(minutes)).toBe(expected);
+    });
+});
+
+describe('appLabel', () => {
+    it('gives every app a display name', () => {
+        expect(APP_ORDER.map(appLabel)).toEqual(['Outlook', 'Teams', 'Word', 'PowerPoint', 'Excel', 'Copilot Chat', 'Agents']);
+    });
+});
+
+describe('infoLine', () => {
+    it('joins duration, exercises and apps in the fixed app order', () => {
+        const item = { ...scenario('a', 'A'), durationMinutes: 160, exercises: 19, apps: ['excel', 'outlook'] as Scenario['apps'] };
+        expect(infoLine(item)).toBe('2 giờ 40 phút · 19 bài tập · Outlook, Excel');
+    });
+
+    it('leaves out missing parts', () => {
+        expect(infoLine(scenario('a', 'A'))).toBe('Outlook');
+        expect(infoLine({ ...scenario('a', 'A'), exercises: 3 })).toBe('3 bài tập · Outlook');
+    });
+});
+
+describe('normalize', () => {
+    it('drops diacritics, maps đ to d and lowercases', () => {
+        expect(normalize('Tóm Tắt Đánh giá đề xuất')).toBe('tom tat danh gia de xuat');
+    });
+
+    it('handles text written in decomposed form', () => {
+        expect(normalize('tóm tắt')).toBe('tom tat');
+    });
+});
+
+describe('matchesQuery', () => {
+    const text = searchText({
+        ...scenario('lab', 'Microsoft 365 Copilot - Hands-on Lab'),
+        description: 'Khám phá Copilot trên Outlook và Teams.',
+        keywords: ['tóm tắt email', 'đề xuất'],
+        apps: ['outlook', 'copilot-chat'],
+    });
+
+    it.each(['tóm tắt email', 'tom tat email', 'TOM TAT', 'de xuat', 'đề xuất', 'copilot chat', 'outlook lab', ''])('matches %j', query => {
+        expect(matchesQuery(text, query)).toBe(true);
+    });
+
+    it.each(['xyz', 'tom tat excel', 'powerpoint'])('does not match %j', query => {
+        expect(matchesQuery(text, query)).toBe(false);
+    });
+
+    it('treats extra spaces as a single separator', () => {
+        expect(matchesQuery(text, '  tom   tat  ')).toBe(true);
+    });
+});
+
+describe('filterByApp', () => {
+    const items = [{ id: 1, apps: ['outlook'] }, { id: 2, apps: ['excel', 'teams'] }];
+
+    it('keeps everything for "all"', () => {
+        expect(filterByApp(items, 'all').map(item => item.id)).toEqual([1, 2]);
+    });
+
+    it('keeps only items that use the app', () => {
+        expect(filterByApp(items, 'teams').map(item => item.id)).toEqual([2]);
+        expect(filterByApp(items, 'word')).toEqual([]);
+    });
+});
+
+describe('availableApps', () => {
+    it('lists only apps in use, in the fixed order', () => {
+        const scenarios = [
+            { ...scenario('a', 'A'), apps: ['agents', 'excel'] as Scenario['apps'] },
+            { ...scenario('b', 'B'), apps: ['excel', 'outlook'] as Scenario['apps'] },
+        ];
+        expect(availableApps(scenarios)).toEqual(['outlook', 'excel', 'agents']);
+    });
+});
+
+describe('countLabel', () => {
+    it('formats the result count', () => {
+        expect(countLabel(0)).toBe('0 kịch bản');
+        expect(countLabel(1)).toBe('1 kịch bản');
     });
 });
