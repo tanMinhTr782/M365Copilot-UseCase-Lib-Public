@@ -64,17 +64,6 @@ export function searchText(scenario: Scenario): string {
     return normalize(parts.join(' ')).replace(/\s+/g, ' ').trim();
 }
 
-// Items that use the given app; "all" keeps everything
-export function filterByApp<T extends { apps: readonly string[] }>(items: readonly T[], app: string): T[] {
-    return app === 'all' ? [...items] : items.filter(item => item.apps.includes(app));
-}
-
-// Apps used by at least one scenario, in APP_ORDER
-export function availableApps(scenarios: readonly Scenario[]): AppId[] {
-    const used = new Set(scenarios.flatMap(scenario => scenario.apps));
-    return APP_ORDER.filter(app => used.has(app));
-}
-
 // Apps in APP_ORDER rather than the order the author wrote them
 function sortApps(apps: readonly AppId[]): AppId[] {
     return APP_ORDER.filter(app => apps.includes(app));

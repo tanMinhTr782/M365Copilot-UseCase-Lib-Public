@@ -16,7 +16,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 
 1. Là end-user, tôi mở trang chủ và thấy danh sách tất cả kịch bản đang có, mỗi kịch bản có tên, mô tả ngắn, thời lượng, số bài tập và ứng dụng liên quan.
 2. Là end-user, tôi gõ "tom tat email" (không dấu) hoặc "tóm tắt email" và tìm được Hands-on Lab.
-3. Là end-user, tôi bấm "Outlook" để chỉ xem kịch bản có dùng Outlook.
+3. Là end-user, tôi gõ "outlook" vào ô tìm kiếm để chỉ xem kịch bản có dùng Outlook.
 4. Là end-user, tôi bấm vào một kịch bản để mở nó, và từ trong kịch bản có thể quay về thư viện.
 5. Là người soạn nội dung, tôi tạo `public/scenarios/<slug>.html` có vài thẻ `<meta>`, push lên `main`, và kịch bản tự xuất hiện trong thư viện sau khi deploy xong, không cần sửa file nào khác.
 
@@ -32,7 +32,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 ## Giả định
 
 1. **Mỗi kịch bản là đúng 1 file HTML độc lập** tại `public/scenarios/<slug>.html`. CSS, JS và nội dung nằm hết trong file đó. Markdown được nhúng trong các khối `<script type="text/markdown">` và render bằng `marked`, nên không cần `fetch()` file khác và file mở được trực tiếp từ ổ đĩa. Astro chép nguyên file sang `dist/scenarios/<slug>.html`, không sửa gì. Lab hiện tại không có ảnh; nếu sau này cần ảnh thì nhúng base64 hoặc đặt trong `public/assets/img/` (phục vụ tại `/assets/img/`).
-2. **Trang thư viện được dựng sẵn thành HTML tĩnh lúc build.** Astro đọc metadata của mọi kịch bản, kiểm tra hợp lệ, rồi sinh `/index.html` có sẵn danh sách. JavaScript trên trình duyệt chỉ thêm tìm kiếm và lọc.
+2. **Trang thư viện được dựng sẵn thành HTML tĩnh lúc build.** Astro đọc metadata của mọi kịch bản, kiểm tra hợp lệ, rồi sinh `/index.html` có sẵn danh sách. JavaScript trên trình duyệt chỉ thêm tìm kiếm.
 3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên một tài nguyên **Azure Static Web Apps** mới bằng GitHub Actions. Không có code chạy phía server.
 4. Giao diện theo bản thiết kế đã duyệt. Phông chữ chuyển sang **Be Vietnam Pro**, thay cho Inter, trên toàn bộ site (cả trang thư viện lẫn trang kịch bản).
 
@@ -69,7 +69,7 @@ Pull request vào main: chạy các bước trên, rồi deploy lên môi trư�
 Đóng PR: xóa môi trường preview.
 
 Trình duyệt mở /
-  └─ HTML đã có sẵn danh sách; JavaScript thêm tìm kiếm và lọc
+  └─ HTML đã có sẵn danh sách; JavaScript thêm tìm kiếm
        └─ bấm một kịch bản → /scenarios/<slug>.html
 ```
 
@@ -132,16 +132,14 @@ interface Scenario {
 - **Ô tìm kiếm** (có `<label>`, có thể ẩn bằng visually-hidden):
   - Không phân biệt hoa thường, **không phân biệt dấu**: `đ` = `d`, "tom tat" khớp "tóm tắt".
   - Mỗi từ trong truy vấn đều phải xuất hiện ở tên, mô tả, từ khóa hoặc tên ứng dụng.
-- **Bộ lọc ứng dụng:**
-  - Gồm chip "Tất cả" và một chip cho mỗi ứng dụng **có xuất hiện** trong danh sách kịch bản, theo thứ tự cố định ở bảng trên.
-  - Mỗi chip là `<button aria-pressed>`. Chọn một chip tại một thời điểm; lọc và tìm kiếm cùng áp dụng.
+- **Không có bộ lọc ứng dụng.** Hàng chip theo app đã bỏ vì quá nhiều ô; tên ứng dụng nằm trong chuỗi tìm kiếm nên gõ tên app vẫn lọc được.
 - **Số lượng kết quả**, ví dụ "1 kịch bản", có `aria-live="polite"`.
 - **Danh sách dạng hàng:**
   - Mỗi hàng là một `<a>` dẫn tới `url`.
   - Hàng gồm tên, mô tả, và một dòng thông tin dạng "2 giờ 40 phút · 19 bài tập · Outlook, Teams, ...". Phần nào không có dữ liệu thì bỏ.
-  - Chuỗi dùng để tìm kiếm và danh sách app của mỗi hàng được tính sẵn lúc build, gắn vào hàng bằng thuộc tính `data-*`.
+  - Chuỗi dùng để tìm kiếm của mỗi hàng được tính sẵn lúc build, gắn vào hàng bằng thuộc tính `data-search`.
 - **Trạng thái rỗng:** "Không tìm thấy kịch bản phù hợp" kèm gợi ý.
-- **Khi tắt JavaScript:** danh sách vẫn hiện đầy đủ, link vẫn mở được; ô tìm kiếm và bộ lọc ẩn đi.
+- **Khi tắt JavaScript:** danh sách vẫn hiện đầy đủ, link vẫn mở được; ô tìm kiếm ẩn đi.
 
 ### 2. Kịch bản Hands-on Lab (`/scenarios/m365-copilot-hands-on-lab.html`)
 
@@ -189,11 +187,11 @@ copilot-usecase-library/
 │   │   ├── scenario-meta.ts        → Hàm thuần: đọc <title> và <meta> từ HTML, decode entity
 │   │   ├── scenario-schema.ts      → Schema Zod, danh sách app hợp lệ, kiểu Scenario
 │   │   ├── scenario-loader.ts      → Loader: quét public/scenarios/*.html, bỏ "_", kiểm tra, gom lỗi theo file
-│   │   └── catalog.ts              → Hàm thuần: normalize, matchesQuery, filterByApp, availableApps, sortScenarios, formatDuration, appLabel
-│   ├── components/                 → SiteHeader, SearchBox, AppFilter, ScenarioRow, EmptyState (.astro)
+│   │   └── catalog.ts              → Hàm thuần: normalize, matchesQuery, searchText, sortScenarios, formatDuration, appLabel
+│   ├── components/                 → SiteHeader, SearchBox, ScenarioRow, EmptyState (.astro)
 │   ├── layouts/BaseLayout.astro    → <head>, phông chữ, header, footer
 │   ├── pages/index.astro           → Trang thư viện
-│   ├── scripts/library.ts          → Tìm kiếm và lọc trên trình duyệt
+│   ├── scripts/library.ts          → Tìm kiếm trên trình duyệt
 │   └── styles/
 │       ├── tokens.css              → Biến màu, khoảng cách, bo góc (lấy theo bảng màu của copilot-lab)
 │       └── library.css             → Style trang thư viện
@@ -253,10 +251,10 @@ Quy tắc:
 |---|---|---|
 | Unit | Vitest | `scenario-meta.ts`: đọc meta không phụ thuộc thứ tự thuộc tính hay kiểu nháy, decode entity HTML (`&amp;`, `&#39;`, ...), chỉ đọc trong `<head>` |
 | Unit | Vitest | `scenario-schema.ts` và `scenario-loader.ts`: báo lỗi khi thiếu `title`/`description`/`apps`, app không hợp lệ, `description` > 160 ký tự, slug sai, số không hợp lệ; thông báo có đường dẫn file và field; gom lỗi nhiều file; bỏ qua `_draft.html`; `hidden=true` vẫn bị kiểm tra |
-| Unit | Vitest | `catalog.ts`: `normalize`, `matchesQuery` (có dấu, không dấu, nhiều từ, chuỗi rỗng, `đ`), `filterByApp`, `availableApps`, `sortScenarios` (theo `order` rồi theo tên), `formatDuration` (45 → "45 phút", 120 → "2 giờ", 160 → "2 giờ 40 phút") |
+| Unit | Vitest | `catalog.ts`: `normalize`, `matchesQuery` (có dấu, không dấu, nhiều từ, chuỗi rỗng, `đ`), `sortScenarios` (theo `order` rồi theo tên), `formatDuration` (45 → "45 phút", 120 → "2 giờ", 160 → "2 giờ 40 phút") |
 | Kiểu | `astro check` | 0 lỗi, 0 cảnh báo |
 | Build | `npm run build` trên repo thật | Ra đúng 1 kịch bản (Hands-on Lab); `dist/scenarios/m365-copilot-hands-on-lab.html` giống hệt file nguồn; exit code khác 0 khi metadata hỏng |
-| E2E | Playwright | Thư viện: tìm kiếm, lọc, trạng thái rỗng, bàn phím (Tab, Enter, Space), không cuộn ngang ở 375px, vùng bấm ≥ 44px, tắt JS vẫn thấy danh sách. Kịch bản: 9 phần mở được, nút sao chép prompt, breadcrumb về `/`. Không có lỗi console |
+| E2E | Playwright | Thư viện: tìm kiếm, trạng thái rỗng, không cuộn ngang ở 375px, vùng bấm ≥ 44px, tắt JS vẫn thấy danh sách. Kịch bản: 9 phần mở được, nút sao chép prompt, breadcrumb về `/`. Không có lỗi console |
 | Accessibility | @axe-core/playwright | Không có vi phạm mức `serious` hoặc `critical` trên `/` và trang kịch bản |
 | Thủ công | Trình duyệt | So sánh trang lab cũ và mới cạnh nhau; đối chiếu trang thư viện với bản thiết kế |
 | CI | GitHub Actions | Test, build hoặc E2E fail thì không deploy |
@@ -296,12 +294,11 @@ Test đặt trong `tests/`, fixture trong `tests/fixtures/`. Không đặt mục
 4. Ở `/`:
    - Gõ "tom tat email" thì Hands-on Lab vẫn hiện.
    - Gõ "xyz" thì hiện trạng thái rỗng.
-   - Bấm "Outlook" thì chỉ còn kịch bản có Outlook. Bấm "Tất cả" thì hiện lại tất cả.
 5. Ở `/`, tắt JavaScript: danh sách vẫn hiện đầy đủ và link mở được. Bật JavaScript: không có lỗi trong console.
 6. Trong kịch bản Hands-on Lab:
    - Lịch trình, 9 phần, nút sao chép prompt và phóng to ảnh đều hoạt động như trước.
    - Breadcrumb đưa về `/`.
-7. Ở độ rộng 375px, cả trang thư viện lẫn kịch bản không có thanh cuộn ngang. Mọi chip và link có vùng bấm ≥ 44px.
+7. Ở độ rộng 375px, cả trang thư viện lẫn kịch bản không có thanh cuộn ngang. Mọi link và ô nhập có vùng bấm ≥ 44px.
 8. Trang thư viện không còn nút "Thêm kịch bản" hay link "Hướng dẫn đóng góp".
 9. `npm run check` không có lỗi; `npm run test:e2e` pass, và axe không báo vi phạm mức `serious` hoặc `critical`.
 10. Mở PR vào `main`: workflow chạy test, build, E2E rồi deploy bản preview; trên URL preview, `/` và `/scenarios/m365-copilot-hands-on-lab.html` đều truy cập được. Merge vào `main`: site chính thức được cập nhật.

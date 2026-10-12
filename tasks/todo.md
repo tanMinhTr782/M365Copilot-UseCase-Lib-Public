@@ -16,7 +16,7 @@ Chi tiết từng task: xem `tasks/plan.md`.
 ## Giai đoạn 3: Trang thư viện
 - [x] T6: Giao diện thư viện theo thiết kế (L)
 - [x] T7: Tìm kiếm không dấu, số lượng kết quả, trạng thái rỗng (M)
-- [x] T8: Lọc theo ứng dụng (S)
+- [x] T8: Lọc theo ứng dụng (S). Sau đó đã bỏ theo yêu cầu: quá nhiều ô, tìm theo tên app thay thế
 - [ ] Checkpoint C: Success Criteria 1-9, thử `demo-test.html`, người dùng xem lại
 
 ## Giai đoạn 4: Deploy

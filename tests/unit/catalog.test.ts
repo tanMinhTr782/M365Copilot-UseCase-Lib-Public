@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     APP_ORDER,
     appLabel,
-    availableApps,
     countLabel,
-    filterByApp,
     formatDuration,
     infoLine,
     listedScenarios,
@@ -142,29 +140,6 @@ describe('matchesQuery', () => {
 
     it('treats extra spaces as a single separator', () => {
         expect(matchesQuery(text, '  tom   tat  ')).toBe(true);
-    });
-});
-
-describe('filterByApp', () => {
-    const items = [{ id: 1, apps: ['outlook'] }, { id: 2, apps: ['excel', 'teams'] }];
-
-    it('keeps everything for "all"', () => {
-        expect(filterByApp(items, 'all').map(item => item.id)).toEqual([1, 2]);
-    });
-
-    it('keeps only items that use the app', () => {
-        expect(filterByApp(items, 'teams').map(item => item.id)).toEqual([2]);
-        expect(filterByApp(items, 'word')).toEqual([]);
-    });
-});
-
-describe('availableApps', () => {
-    it('lists only apps in use, in the fixed order', () => {
-        const scenarios = [
-            { ...scenario('a', 'A'), apps: ['agents', 'excel'] as Scenario['apps'] },
-            { ...scenario('b', 'B'), apps: ['excel', 'outlook'] as Scenario['apps'] },
-        ];
-        expect(availableApps(scenarios)).toEqual(['outlook', 'excel', 'agents']);
     });
 });
 

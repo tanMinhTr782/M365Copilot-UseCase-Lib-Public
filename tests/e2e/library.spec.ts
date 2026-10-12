@@ -105,7 +105,7 @@ test.describe('search', () => {
         await search.fill('xyz');
         await expect(page.locator('[data-result-count]')).toHaveText('0 kịch bản');
         await expect(page.locator('[data-empty-state]')).toContainText('Không tìm thấy kịch bản phù hợp');
-        await expect(page.locator('[data-empty-state]')).toContainText('Thử từ khóa khác hoặc chọn "Tất cả".');
+        await expect(page.locator('[data-empty-state]')).toContainText('Thử từ khóa khác.');
         await expect(page.getByRole('link', { name: new RegExp(LAB_TITLE) })).toBeHidden();
 
         await search.fill('');
@@ -119,63 +119,30 @@ test.describe('search', () => {
     });
 });
 
-test.describe('app filter', () => {
-    test.beforeEach(async ({ page }) => {
+test.describe('no app filter', () => {
+    test('shows no filter buttons, only the search box', async ({ page }) => {
         await page.goto('/');
+        await expect(page.getByRole('group', { name: 'Lọc theo ứng dụng' })).toHaveCount(0);
+        await expect(page.locator('main button')).toHaveCount(0);
     });
 
-    test('has "Tất cả" plus one chip per app in use, in the fixed order', async ({ page }) => {
-        const chips = page.getByRole('group', { name: 'Lọc theo ứng dụng' }).getByRole('button');
-        await expect(chips).toHaveText(['Tất cả', ...ALL_APPS]);
-        await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
-    });
-
-    test('selects one chip at a time and combines with search', async ({ page }) => {
-        const filter = page.getByRole('group', { name: 'Lọc theo ứng dụng' });
-        const lab = page.getByRole('link', { name: new RegExp(LAB_TITLE) });
-
-        await filter.getByRole('button', { name: 'Outlook' }).click();
-        await expect(filter.getByRole('button', { name: 'Outlook' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(filter.getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'false');
-        await expect(lab).toBeVisible();
-
-        await page.getByLabel('Tìm kịch bản').fill('xyz');
-        await expect(page.locator('[data-result-count]')).toHaveText('0 kịch bản');
-
-        await page.getByLabel('Tìm kịch bản').fill('tom tat');
-        await filter.getByRole('button', { name: 'Tất cả' }).click();
-        await expect(filter.getByRole('button', { name: 'Outlook' })).toHaveAttribute('aria-pressed', 'false');
-        await expect(lab).toBeVisible();
+    test('an app name typed into search still narrows the list', async ({ page }) => {
+        await page.goto('/');
+        await page.getByLabel('Tìm kịch bản').fill('powerpoint');
         await expect(page.locator('[data-result-count]')).toHaveText('2 kịch bản');
-    });
-
-    test('works from the keyboard with Enter and Space', async ({ page }) => {
-        const filter = page.getByRole('group', { name: 'Lọc theo ứng dụng' });
-        await page.getByLabel('Tìm kịch bản').focus();
-        await page.keyboard.press('Tab');
-        await expect(filter.getByRole('button', { name: 'Tất cả' })).toBeFocused();
-
-        await page.keyboard.press('Tab');
-        await expect(filter.getByRole('button', { name: 'Outlook' })).toBeFocused();
-        await page.keyboard.press('Enter');
-        await expect(filter.getByRole('button', { name: 'Outlook' })).toHaveAttribute('aria-pressed', 'true');
-
-        await page.keyboard.press('Tab');
-        await page.keyboard.press('Space');
-        await expect(filter.getByRole('button', { name: 'Teams' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(filter.getByRole('button', { name: 'Outlook' })).toHaveAttribute('aria-pressed', 'false');
+        await page.getByLabel('Tìm kịch bản').fill('powerpoint minh khang');
+        await expect(page.locator('[data-scenario-row]:visible h2')).toHaveText([MKG_TITLE]);
     });
 });
 
 test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('still lists every scenario and hides search and filter', async ({ page }) => {
+    test('still lists every scenario and hides search', async ({ page }) => {
         await page.goto('/');
         await expect(page.locator('[data-scenario-row] h2')).toHaveText([MKG_TITLE, LAB_TITLE]);
         await expect(page.getByRole('link', { name: new RegExp(LAB_TITLE) }).locator('.scenario-info')).toHaveText(`2 giờ 40 phút · 19 bài tập · ${ALL_APPS.join(', ')}`);
         await expect(page.getByLabel('Tìm kịch bản')).toBeHidden();
-        await expect(page.getByRole('group', { name: 'Lọc theo ứng dụng' })).toBeHidden();
         await expect(page.locator('[data-empty-state]')).toBeHidden();
     });
 });

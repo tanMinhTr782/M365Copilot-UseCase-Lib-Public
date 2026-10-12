@@ -8,7 +8,7 @@ interface Props {
 
 const { scenario } = Astro.props;
 ---
-<li class="scenario-row" data-scenario-row data-search={searchText(scenario)} data-apps={scenario.apps.join(' ')}>
+<li class="scenario-row" data-scenario-row data-search={searchText(scenario)}>
     <a class="scenario-link" href={scenario.url}>
         <div class="scenario-text">
             <h2>{scenario.title}</h2>

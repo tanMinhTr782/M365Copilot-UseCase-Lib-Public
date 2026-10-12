@@ -1,11 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
-import AppFilter from '../components/AppFilter.astro';
 import EmptyState from '../components/EmptyState.astro';
 import ScenarioRow from '../components/ScenarioRow.astro';
 import SearchBox from '../components/SearchBox.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { availableApps, countLabel, listedScenarios } from '../lib/catalog';
+import { countLabel, listedScenarios } from '../lib/catalog';
 
 const scenarios = listedScenarios((await getCollection('scenarios')).map(entry => entry.data));
 const description = 'Hướng dẫn từng bước để dùng Copilot trong công việc hằng ngày.';
@@ -22,10 +21,7 @@ const description = 'Hướng dẫn từng bước để dùng Copilot trong cô
         ) : (
             <>
                 <SearchBox />
-                <div class="library-toolbar">
-                    <AppFilter apps={availableApps(scenarios)} />
-                    <p class="result-count" aria-live="polite" data-result-count>{countLabel(scenarios.length)}</p>
-                </div>
+                <p class="result-count" aria-live="polite" data-result-count>{countLabel(scenarios.length)}</p>
                 <ul class="scenario-list" data-scenario-list>
                     {scenarios.map(scenario => <ScenarioRow scenario={scenario} />)}
                 </ul>

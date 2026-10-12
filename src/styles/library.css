@@ -150,46 +150,10 @@ a:hover {
     outline-offset: 1px;
 }
 
-/* === Filter and count === */
-.library-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-3);
-}
-
-.app-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.app-chip {
-    min-height: var(--tap);
-    padding: 0 14px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.app-chip:hover {
-    border-color: var(--navy);
-}
-
-.app-chip[aria-pressed="true"] {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: var(--white);
-}
-
+/* === Result count === */
+/* Sits closer to the list it counts than to the search box */
 .result-count {
-    margin: 0 0 0 auto;
+    margin: 0 0 calc(var(--sp-3) - var(--sp-6));
     font-size: 14px;
     color: var(--text-secondary);
 }
