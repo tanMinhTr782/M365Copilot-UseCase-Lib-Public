@@ -1,6 +1,6 @@
 # Spec: Thư viện kịch bản Copilot (phiên bản end-user)
 
-> Trạng thái: **Đã duyệt** (2026-10-12). Bản trước duyệt 2026-10-11; bản này đổi stack sang Astro + TypeScript. 2026-10-12: hosting chuyển từ Azure Static Web Apps sang **Cloudflare Workers (static assets)**; các mục nói về Azure bên dưới chờ viết lại cùng T9.
+> Trạng thái: **Đã duyệt** (2026-10-12). Bản trước duyệt 2026-10-11; bản này đổi stack sang Astro + TypeScript. 2026-10-12: hosting chuyển thử sang Cloudflare Workers. 2026-10-13: quay lại **Azure Static Web Apps** vì gắn domain riêng dễ hơn (CNAME ở bất kỳ nhà cung cấp DNS nào).
 > Thư mục dự án: `D:\OdiaD\Hope\copilot-usecase-library` (dự án riêng, tách khỏi `copilot-lab`)
 > Thiết kế tham chiếu: https://claude.ai/artifact/BH8xwKQZYBUStHFQVbhNPT (trang "End-user")
 
@@ -31,9 +31,9 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 
 ## Giả định
 
-1. **Mỗi kịch bản là đúng 1 file HTML độc lập** tại `public/scenarios/<slug>.html`. CSS, JS và nội dung nằm hết trong file đó. Markdown được nhúng trong các khối `<script type="text/markdown">` và render bằng `marked`, nên không cần `fetch()` file khác và file mở được trực tiếp từ ổ đĩa. Astro chép nguyên file sang `dist/scenarios/<slug>.html`, không sửa gì. Lab hiện tại không có ảnh; nếu sau này cần ảnh thì nhúng base64 hoặc đặt trong `public/assets/img/` (phục vụ tại `/assets/img/`).
+1. **Mỗi kịch bản là đúng 1 file HTML độc lập** tại `public/scenarios/<slug>.html`. CSS, JS và nội dung nằm hết trong file đó. Nội dung lab viết bằng Markdown được chuyển sẵn sang HTML lúc gộp file (bằng `marked`), đặt trong các `<section id="md-<khóa module>">` của khối ẩn `#module-sources`. JavaScript chỉ chép phần đang mở vào vùng nội dung. Vì vậy trang không cần `fetch()` file khác, không tải script nào từ CDN, mở được trực tiếp từ ổ đĩa và vẫn đọc được khi tắt JavaScript (khối `#module-sources` hiện ra nhờ `<noscript>`). Astro chép nguyên file sang `dist/scenarios/<slug>.html`, không sửa gì. Lab hiện tại không có ảnh; nếu sau này cần ảnh thì nhúng base64 hoặc đặt trong `public/assets/img/` (phục vụ tại `/assets/img/`).
 2. **Trang thư viện được dựng sẵn thành HTML tĩnh lúc build.** Astro đọc metadata của mọi kịch bản, kiểm tra hợp lệ, rồi sinh `/index.html` có sẵn danh sách. JavaScript trên trình duyệt chỉ thêm tìm kiếm.
-3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên **Cloudflare Workers (static assets)**, Worker tên `m365copilot-usecase-lib`, cấu hình ở `wrangler.jsonc`. Worker `cloudflare/worker.js` chỉ chạy khi không có file khớp và chỉ để trả `/index.html` cho `/`: `html_handling: "none"` giữ nguyên URL `/scenarios/<slug>.html` (mặc định Cloudflare chuyển hướng 307 sang `/scenarios/<slug>`).
+3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên **Azure Static Web Apps** (gói Free) bằng GitHub Actions. URL kịch bản giữ dạng `/scenarios/<slug>.html`.
 4. Giao diện theo bản thiết kế đã duyệt. Phông chữ chuyển sang **Be Vietnam Pro**, thay cho Inter, trên toàn bộ site (cả trang thư viện lẫn trang kịch bản).
 
 ## Tech Stack
@@ -43,7 +43,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 - **Zod** (đi kèm Astro, import từ `astro/zod`) để khai báo và kiểm tra schema metadata.
 - **Vitest** cho unit test; **Playwright** và **@axe-core/playwright** cho test trên trình duyệt thật và kiểm tra accessibility.
 - Node.js 22 LTS trở lên (máy local đang có v24), khai báo trong `engines` của `package.json`.
-- Trong file kịch bản Hands-on Lab: `marked` tải từ CDN, **ghim phiên bản cụ thể** (site cũ đang dùng bản mới nhất không ghim).
+- `marked` 15.0.12 chỉ dùng lúc gộp file để chuyển Markdown sang HTML; trang kịch bản không tải `marked` (site cũ tải bản mới nhất từ CDN, không ghim).
 - Phông Be Vietnam Pro tải từ Google Fonts.
 - Hosting: **Azure Static Web Apps** (gói Free), deploy bằng GitHub Actions (`Azure/static-web-apps-deploy@v1`). GitHub Actions tự build và test, rồi đưa thư mục `dist/` đã build cho SWA (`skip_app_build: true`), để chỉ build một lần và test đúng bản sẽ deploy.
 - **Danh sách dependency đã duyệt:** `astro`, `typescript`, `@astrojs/check`, `vitest`, `@playwright/test`, `@axe-core/playwright`, `@types/node` (duyệt thêm 2026-10-12, chỉ là định nghĩa kiểu). Thêm gói khác phải hỏi trước.
@@ -53,7 +53,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 
 ```
 push lên main
-  └─ GitHub Actions (.github/workflows/azure-static-web-apps.yml)
+  └─ GitHub Actions (.github/workflows/azure-static-web-apps-zealous-smoke-0f2956800.yml)
        ├─ npm ci
        ├─ npm test                  (Vitest)
        ├─ npm run build             (astro check && astro build)
@@ -145,8 +145,8 @@ interface Scenario {
 
 - **Gộp thành một file:** lấy `index.html`, `css/style.css`, `js/app.js` và 9 file `labs/*/index.md` từ `../copilot-lab`, gộp vào `public/scenarios/m365-copilot-hands-on-lab.html`:
   - CSS vào `<style>`, JS vào `<script>`.
-  - Mỗi file Markdown vào một khối `<script type="text/markdown" id="md-<khóa module>">`, ví dụ `id="md-lab-1"`, `id="md-module-0"`. Dùng khóa module trong `app.js` (không dùng tên thư mục, vì `module-0` đang trỏ tới `labs/module-1`); tiền tố `md-` để không trùng hash điều hướng `#lab-1`. Giữ nguyên nội dung chữ, không thụt dòng khối Markdown.
-  - Sửa `app.js` để đọc Markdown từ các khối này thay cho `fetch()`.
+  - Mỗi file Markdown được chuyển sang HTML và đặt vào một `<section id="md-<khóa module>">`, ví dụ `id="md-lab-1"`, `id="md-module-0"`. Dùng khóa module trong `app.js` (không dùng tên thư mục, vì `module-0` đang trỏ tới `labs/module-1`); tiền tố `md-` để không trùng hash điều hướng `#lab-1`. Giữ nguyên nội dung chữ.
+  - Sửa `app.js` để chép HTML từ các khối này thay cho `fetch()` rồi `marked.parse()`.
 - **Giữ nguyên chức năng:** lịch trình, xem module, thẻ prompt có nút sao chép, phóng to ảnh, điều hướng bằng hash (`#lab-1`, ...).
 - **Thêm breadcrumb** "Thư viện / Microsoft 365 Copilot - Hands-on Lab" và link về `/`.
 - **Thêm metadata** như mẫu ở trên.
@@ -166,21 +166,21 @@ npm run preview          # = astro preview, xem bản build
 npm run test:e2e         # = playwright test (tự build và chạy preview)
 ```
 
-Workflow `.github/workflows/azure-static-web-apps.yml` (dựa trên workflow của `copilot-lab`):
+Workflow `.github/workflows/azure-static-web-apps-zealous-smoke-0f2956800.yml` (dựa trên workflow của `copilot-lab`):
 - Push lên `main`: `actions/setup-node` → `npm ci` → `npm test` → `npm run build` → cài trình duyệt Playwright → `npm run test:e2e` → deploy bằng `Azure/static-web-apps-deploy@v1` với `app_location: "dist"`, `skip_app_build: true`.
 - Pull request vào `main`: chạy giống trên, deploy lên môi trường preview của PR.
 - Đóng PR: job `close_pull_request_job` xóa môi trường preview, giữ như workflow gốc.
 - Bước nào fail thì không deploy.
-- Token deploy lấy từ GitHub Secret `AZURE_STATIC_WEB_APPS_API_TOKEN`, không bao giờ ghi giá trị vào file.
+- Token deploy lấy từ GitHub Secret `AZURE_STATIC_WEB_APPS_API_TOKEN_ZEALOUS_SMOKE_0F2956800` (Azure tạo khi nối SWA với repo), không bao giờ ghi giá trị vào file.
 
 ## Project Structure
 
 ```
 copilot-usecase-library/
-├── .github/workflows/azure-static-web-apps.yml → Test, build, deploy lên Azure Static Web Apps
+├── .github/workflows/azure-static-web-apps-zealous-smoke-0f2956800.yml → Test, build, deploy lên Azure Static Web Apps
 ├── public/
 │   └── scenarios/
-│       └── m365-copilot-hands-on-lab.html → Kịch bản Hands-on Lab, một file duy nhất (metadata, CSS, JS, Markdown)
+│       └── m365-copilot-hands-on-lab.html → Kịch bản Hands-on Lab, một file duy nhất (metadata, CSS, JS, nội dung)
 ├── src/
 │   ├── content.config.ts           → Khai báo collection "scenarios" (loader + schema)
 │   ├── lib/
@@ -274,7 +274,7 @@ Test đặt trong `tests/`, fixture trong `tests/fixtures/`. Không đặt mục
   - Sửa workflow deploy ngoài những gì mô tả ở mục Commands.
   - Đổi schema metadata hoặc danh sách app hợp lệ.
   - Đổi URL công khai.
-  - Sửa nội dung chữ của các lab (phần Markdown nhúng trong kịch bản).
+  - Sửa nội dung chữ của các lab (phần nội dung nhúng trong kịch bản).
   - Thiết kế lại trang tổng quan của lab (giai đoạn 2).
   - Push, mở PR, hoặc tạo/sửa tài nguyên Azure.
 - **Không bao giờ:**
@@ -305,7 +305,7 @@ Test đặt trong `tests/`, fixture trong `tests/fixtures/`. Không đặt mục
 
 ## Quyết định đã chốt
 
-- **Repo và hosting:** repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public) và Cloudflare Workers ở địa chỉ riêng. Site `copilot-lab` vẫn chạy song song, nên không cần chuyển hướng link cũ `/#lab-1`. 
+- **Repo và hosting:** repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public) và Azure Static Web Apps ở địa chỉ riêng. Site `copilot-lab` vẫn chạy song song, nên không cần chuyển hướng link cũ `/#lab-1`. 
 - **Khởi tạo git:** commit đầu tiên (khung dự án, `SPEC.md`, `tasks/`) lên `main`; mọi việc sau làm trên nhánh `feat/library-v1`.
 - **Stack:** Astro + TypeScript, có dependency npm theo danh sách đã duyệt.
 - **Trang tổng quan của Hands-on Lab:** giai đoạn 1 chỉ chuyển nguyên trạng và thêm breadcrumb. Thiết kế lại theo artboard "Kịch bản" để sang giai đoạn 2.
