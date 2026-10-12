@@ -5,7 +5,7 @@ Chi tiết từng task: xem `tasks/plan.md`.
 ## Giai đoạn 1: Nền tảng
 - [x] T1: Khung dự án (Astro, TypeScript, Vitest, Playwright, git) (M)
 - [x] T2: Đọc metadata và hiện danh sách trên `/` (M). Đã làm luôn: đủ luật trong schema, gom lỗi kèm đường dẫn, bỏ qua file `_`
-- [ ] T3: Test đủ mọi nhánh kiểm tra, ẩn `hidden`, sắp xếp, thông báo lỗi gọn (bỏ stack trace) (M)
+- [x] T3: Test đủ mọi nhánh kiểm tra, ẩn `hidden`, sắp xếp, thông báo lỗi gọn (bỏ stack trace) (M)
 - [ ] Checkpoint A: mọi lệnh check/test/build/e2e pass, người dùng xem lại
 
 ## Giai đoạn 2: Hands-on Lab

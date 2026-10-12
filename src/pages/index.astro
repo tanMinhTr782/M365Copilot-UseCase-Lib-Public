@@ -1,8 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
+import { listedScenarios } from '../lib/catalog';
 
 // Plain list for now; layout, search and filters come in later tasks
-const scenarios = (await getCollection('scenarios')).map(entry => entry.data);
+const scenarios = listedScenarios((await getCollection('scenarios')).map(entry => entry.data));
 ---
 <!doctype html>
 <html lang="vi">

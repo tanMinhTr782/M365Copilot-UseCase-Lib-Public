@@ -61,11 +61,19 @@ export function scenarioLoader(): Loader {
     };
 }
 
+// One error listing every problem. The stack is dropped because Astro would
+// print it, and it points at loader code rather than at the author's file
+export function invalidMetadataError(errors: string[]): Error {
+    const error = new Error(`Metadata kịch bản không hợp lệ:\n${errors.map(message => `  - ${message}`).join('\n')}`);
+    error.stack = '';
+    return error;
+}
+
 // Replace the collection's entries with what is on disk; fail if any file is invalid
 async function syncStore(context: LoaderContext, dir: string, displayDir: string): Promise<void> {
     const { scenarios, errors } = await loadScenarios(dir, displayDir);
     if (errors.length > 0) {
-        throw new Error(`Metadata kịch bản không hợp lệ:\n${errors.map(error => `  - ${error}`).join('\n')}`);
+        throw invalidMetadataError(errors);
     }
 
     context.store.clear();
