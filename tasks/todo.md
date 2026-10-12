@@ -20,8 +20,9 @@ Chi tiết từng task: xem `tasks/plan.md`.
 - [ ] Checkpoint C: Success Criteria 1-9, thử `demo-test.html`, người dùng xem lại
 
 ## Giai đoạn 4: Deploy
-- [ ] T9: Workflow deploy lên Cloudflare Workers (S). Hiện deploy tay bằng `npx wrangler@4 deploy` sau `npm run build`
-- [x] Repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public); Worker `m365copilot-usecase-lib` trên Cloudflare đã deploy thử, 40/40 e2e pass trên URL thật (`BASE_URL=... npx playwright test`)
+- [ ] T9: Workflow deploy lên Azure Static Web Apps (S). Đã viết `.github/workflows/azure-static-web-apps.yml`; chờ người dùng tạo SWA (gói Free, nguồn deploy "Other") và thêm secret `AZURE_STATIC_WEB_APPS_API_TOKEN`
+- [x] Repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public); đã deploy thử lên Cloudflare Workers (`m365copilot-usecase-lib`), 40/40 e2e pass trên URL thật (`BASE_URL=... npx playwright test`); sau đó chọn lại Azure SWA
+- [x] Nội dung hai lab chuyển sẵn từ Markdown sang HTML lúc gộp file: bỏ `marked` trên CDN, đọc được khi tắt JavaScript. HTML từng phần khớp 19/19 với bản render bằng `marked` trên trình duyệt trước đó
 - [ ] T10: Mở PR và kiểm tra bản preview, hỏi trước khi push (XS)
 - [ ] Checkpoint D: đạt cả 10 Success Criteria
 
