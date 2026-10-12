@@ -53,7 +53,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 
 ```
 push lên main
-  └─ GitHub Actions (.github/workflows/azure-static-web-apps.yml)
+  └─ GitHub Actions (.github/workflows/azure-static-web-apps-zealous-smoke-0f2956800.yml)
        ├─ npm ci
        ├─ npm test                  (Vitest)
        ├─ npm run build             (astro check && astro build)
@@ -166,18 +166,18 @@ npm run preview          # = astro preview, xem bản build
 npm run test:e2e         # = playwright test (tự build và chạy preview)
 ```
 
-Workflow `.github/workflows/azure-static-web-apps.yml` (dựa trên workflow của `copilot-lab`):
+Workflow `.github/workflows/azure-static-web-apps-zealous-smoke-0f2956800.yml` (dựa trên workflow của `copilot-lab`):
 - Push lên `main`: `actions/setup-node` → `npm ci` → `npm test` → `npm run build` → cài trình duyệt Playwright → `npm run test:e2e` → deploy bằng `Azure/static-web-apps-deploy@v1` với `app_location: "dist"`, `skip_app_build: true`.
 - Pull request vào `main`: chạy giống trên, deploy lên môi trường preview của PR.
 - Đóng PR: job `close_pull_request_job` xóa môi trường preview, giữ như workflow gốc.
 - Bước nào fail thì không deploy.
-- Token deploy lấy từ GitHub Secret `AZURE_STATIC_WEB_APPS_API_TOKEN`, không bao giờ ghi giá trị vào file.
+- Token deploy lấy từ GitHub Secret `AZURE_STATIC_WEB_APPS_API_TOKEN_ZEALOUS_SMOKE_0F2956800` (Azure tạo khi nối SWA với repo), không bao giờ ghi giá trị vào file.
 
 ## Project Structure
 
 ```
 copilot-usecase-library/
-├── .github/workflows/azure-static-web-apps.yml → Test, build, deploy lên Azure Static Web Apps
+├── .github/workflows/azure-static-web-apps-zealous-smoke-0f2956800.yml → Test, build, deploy lên Azure Static Web Apps
 ├── public/
 │   └── scenarios/
 │       └── m365-copilot-hands-on-lab.html → Kịch bản Hands-on Lab, một file duy nhất (metadata, CSS, JS, nội dung)
