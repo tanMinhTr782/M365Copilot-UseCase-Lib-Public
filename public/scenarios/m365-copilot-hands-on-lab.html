@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft 365 Copilot - Hands-on Lab</title>
+    <meta name="description" content="Khám phá và áp dụng Copilot vào công việc hằng ngày trên Outlook, Teams, Office và AI Agent.">
+    <meta name="scenario:apps" content="outlook, teams, word, powerpoint, excel, copilot-chat, agents">
+    <meta name="scenario:duration" content="160">
+    <meta name="scenario:exercises" content="19">
+    <meta name="scenario:keywords" content="tóm tắt email, dịch email, biên bản cuộc họp, speaker notes, biểu đồ, Researcher, Analyst, Agent Builder">
+    <style>
+/* === Reset & Base === */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    /* ---- Core palette: black / white / deep navy ---- */
+    --ink: #0b1420;          /* near-black - header, footer, headings */
+    --ink-soft: #16202c;     /* primary body text */
+    --navy: #0a2a4e;         /* primary brand (deep blue) */
+    --navy-700: #0e3a6b;     /* gradient / hover */
+    --navy-900: #061b33;     /* darkest */
+    --blue: #1c5fb0;         /* interactive accent - links, focus */
+    --blue-strong: #17509a;
+    --blue-tint: #eef4fb;    /* light surface tint */
+    --blue-tint-2: #e0ebf8;
+    --blue-border: #cddef0;
+
+    --white: #ffffff;
+    --bg: #f4f6f9;           /* page background (cool gray) */
+    --surface: #ffffff;      /* cards, panels */
+    --surface-alt: #f8fafc;
+    --text: #16202c;         /* body (~13:1 on white) */
+    --text-secondary: #55606e; /* ~5.4:1 */
+    --text-tertiary: #8a94a2;
+    --border: #e2e7ee;
+    --border-strong: #ccd5df;
+
+    /* ---- Minor semantic accents ---- */
+    --success: #157a52;
+    --success-tint: #e6f3ec;
+    --warning: #8a5d00;
+    --warning-tint: #fbf3e0;
+
+    /* ---- Elevation ---- */
+    --shadow-sm: 0 1px 2px rgba(11, 20, 32, 0.06);
+    --shadow: 0 2px 10px rgba(11, 20, 32, 0.07);
+    --shadow-md: 0 8px 24px rgba(11, 20, 32, 0.10);
+    --shadow-lg: 0 16px 40px rgba(11, 20, 32, 0.16);
+
+    /* ---- Spacing (8px rhythm) ---- */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-12: 48px;
+
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+
+    --font: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+    --header-height: 60px;
+
+    /* ---- Back-compat aliases (used by existing rules) ---- */
+    --primary: var(--navy);
+    --primary-dark: var(--navy-900);
+    --primary-light: var(--blue-tint);
+    --accent: var(--blue);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* === Header === */
+.site-header {
+    background: var(--ink);
+    color: #fff;
+    height: var(--header-height);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--sp-6);
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: var(--sp-8);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+.logo svg {
+    color: var(--blue);
+}
+
+.header-nav {
+    display: flex;
+    gap: var(--sp-1);
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.72);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    color: #fff;
+}
+
+.nav-link.active {
+    background: rgba(28, 95, 176, 0.28);
+    color: #fff;
+}
+
+/* === Main === */
+.main-content {
+    flex: 1;
+}
+
+.view {
+    display: none;
+}
+
+.view.active {
+    display: block;
+}
+
+/* === Hero === */
+.hero {
+    position: relative;
+    background: linear-gradient(150deg, var(--navy-900) 0%, var(--navy) 55%, var(--navy-700) 100%);
+    color: #fff;
+    padding: var(--sp-12) var(--sp-6);
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 3px solid var(--blue);
+}
+
+.hero::before {
+    /* subtle blueprint grid */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    pointer-events: none;
+}
+
+.hero > * {
+    position: relative;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(28, 95, 176, 0.25);
+    border: 1px solid rgba(120, 170, 230, 0.45);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: var(--sp-4);
+    font-family: var(--font-mono);
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: var(--sp-3);
+}
+
+.hero-subtitle {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: var(--sp-3);
+    font-family: var(--font-mono);
+    letter-spacing: 0.3px;
+}
+
+.hero-desc {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 680px;
+    margin: 0 auto;
+    line-height: 1.65;
+}
+
+/* === Agenda === */
+.agenda-section {
+    max-width: 1120px;
+    margin: var(--sp-12) auto;
+    padding: 0 var(--sp-6);
+}
+
+.agenda-section h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: var(--sp-6);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.agenda-section h2::before {
+    content: "";
+    width: 4px;
+    height: 22px;
+    background: var(--blue);
+    border-radius: 2px;
+}
+
+.agenda-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.agenda-header {
+    display: grid;
+    grid-template-columns: 88px 88px 300px 1fr;
+    padding: 14px 24px;
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.agenda-row {
+    display: grid;
+    grid-template-columns: 88px 88px 300px 1fr;
+    padding: 15px 24px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s ease;
+}
+
+.agenda-row:last-child {
+    border-bottom: none;
+}
+
+.agenda-row:hover {
+    background: var(--blue-tint);
+}
+
+.agenda-row.break {
+    background: var(--surface-alt);
+    font-style: italic;
+    color: var(--text-tertiary);
+}
+
+.agenda-row.break:hover {
+    background: var(--surface-alt);
+}
+
+.agenda-row .time {
+    font-weight: 700;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+}
+
+.agenda-row .duration {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-family: var(--font-mono);
+}
+
+.agenda-row .module-name a {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.agenda-row.lab .module-name a {
+    color: var(--blue);
+}
+
+.agenda-row.lab .module-name a::before {
+    content: "LAB";
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: var(--blue);
+    color: #fff;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-right: 8px;
+    vertical-align: middle;
+    font-family: var(--font-mono);
+}
+
+.agenda-row .content-desc {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+/* === Module View === */
+.module-container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - var(--header-height) - 61px);
+}
+
+.module-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: var(--sp-6) 0;
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    padding: 0 var(--sp-6) var(--sp-4);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--sp-3);
+}
+
+.back-link {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.15s ease;
+}
+
+.back-link:hover {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+.module-nav {
+    list-style: none;
+}
+
+.module-nav a {
+    display: block;
+    padding: 11px 24px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-left: 3px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.module-nav a:hover {
+    background: var(--blue-tint);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.module-nav a.active {
+    border-left-color: var(--blue);
+    background: var(--blue-tint);
+    color: var(--navy);
+    font-weight: 700;
+}
+
+/* === Module Content (rendered markdown) === */
+.module-content {
+    padding: var(--sp-12) 56px;
+    max-width: 920px;
+}
+
+.module-content h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: var(--sp-6);
+    color: var(--ink);
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.module-content h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-top: var(--sp-12);
+    margin-bottom: var(--sp-4);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.module-content h2::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    background: var(--blue);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.module-content h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: var(--sp-8);
+    margin-bottom: var(--sp-3);
+    color: var(--navy);
+}
+
+.module-content p {
+    margin-bottom: var(--sp-4);
+    line-height: 1.75;
+    color: var(--ink-soft);
+}
+
+.module-content ul, .module-content ol {
+    margin-bottom: var(--sp-4);
+    padding-left: var(--sp-6);
+}
+
+.module-content li {
+    margin-bottom: var(--sp-2);
+    line-height: 1.7;
+}
+
+.module-content li::marker {
+    color: var(--blue);
+}
+
+.module-content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: var(--sp-8) 0;
+}
+
+.module-content strong {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.module-content blockquote {
+    border-left: 3px solid var(--border-strong);
+    background: var(--surface-alt);
+    padding: var(--sp-4) var(--sp-6);
+    margin: var(--sp-6) 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--text-secondary);
+}
+
+.module-content blockquote p {
+    margin-bottom: 0;
+}
+
+.module-content code {
+    background: var(--blue-tint-2);
+    color: var(--navy);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+    font-family: var(--font-mono);
+}
+
+.module-content pre {
+    background: var(--ink);
+    color: #dde6f0;
+    padding: var(--sp-6);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    margin: var(--sp-6) 0;
+    border: 1px solid var(--navy-900);
+}
+
+.module-content pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+}
+
+/* === Tables === */
+.module-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--sp-6) 0;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.module-content table th {
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.92);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.module-content table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-soft);
+}
+
+.module-content table tr:nth-child(even) td {
+    background: var(--surface-alt);
+}
+
+.module-content table tr:hover td {
+    background: var(--blue-tint);
+}
+
+/* === Prompt Cards === */
+.module-content .prompt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy);
+    border-radius: var(--radius);
+    margin: var(--sp-6) 0;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.module-content .prompt-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--ink);
+    border-bottom: 1px solid var(--navy-900);
+}
+
+.module-content .prompt-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #fff;
+    font-family: var(--font-mono);
+}
+
+.module-content .prompt-label svg {
+    color: var(--blue);
+}
+
+.module-content .prompt-body {
+    padding: var(--sp-4) var(--sp-6);
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+}
+
+.module-content .prompt-body p {
+    margin-bottom: var(--sp-2);
+}
+
+.module-content .prompt-body p:last-child {
+    margin-bottom: 0;
+}
+
+.module-content .prompt-body ol,
+.module-content .prompt-body ul {
+    padding-left: var(--sp-6);
+    margin-bottom: 0;
+}
+
+.module-content .prompt-body li {
+    margin-bottom: var(--sp-2);
+}
+
+/* Copy button */
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+    font-family: var(--font);
+}
+
+.copy-btn:hover {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+}
+
+.copy-btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.copy-btn .icon-check {
+    display: none;
+}
+
+.copy-btn.copied {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+}
+
+.copy-btn.copied .icon-copy {
+    display: none;
+}
+
+.copy-btn.copied .icon-check {
+    display: block;
+}
+
+/* === Tip / Note callouts === */
+.module-content .tip {
+    background: var(--blue-tint);
+    border: 1px solid var(--blue-border);
+    border-left: 3px solid var(--blue);
+    padding: var(--sp-4) var(--sp-6);
+    margin: var(--sp-6) 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--ink-soft);
+}
+
+.module-content .tip::before {
+    content: "TIP";
+    display: block;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--blue-strong);
+    margin-bottom: var(--sp-1);
+    font-family: var(--font-mono);
+}
+
+.module-content .tip p:last-child,
+.module-content .note p:last-child {
+    margin-bottom: 0;
+}
+
+.module-content .note {
+    background: var(--warning-tint);
+    border: 1px solid #ecd9a8;
+    border-left: 3px solid var(--warning);
+    padding: var(--sp-4) var(--sp-6);
+    margin: var(--sp-6) 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--ink-soft);
+}
+
+.module-content .note::before {
+    content: "NOTE";
+    display: block;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--warning);
+    margin-bottom: var(--sp-1);
+    font-family: var(--font-mono);
+}
+
+/* === Download Block === */
+.download-block {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: var(--sp-6) 0 var(--sp-8);
+    box-shadow: var(--shadow-sm);
+}
+
+.download-block-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 20px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.download-block-header svg {
+    color: var(--blue);
+}
+
+.download-block-hint {
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    margin: 0;
+}
+
+.download-list {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+}
+
+.download-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.15s ease;
+}
+
+.download-item:last-child {
+    border-bottom: none;
+}
+
+.download-item:hover {
+    background: var(--blue-tint);
+    text-decoration: none;
+}
+
+.download-item:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+}
+
+.download-item--placeholder {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.download-item--placeholder:hover {
+    background: transparent;
+}
+
+.download-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.download-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.download-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.download-item:hover .download-name {
+    color: var(--navy);
+}
+
+.download-item--placeholder:hover .download-name {
+    color: var(--ink);
+}
+
+.download-desc {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.download-arrow {
+    color: var(--blue);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+/* === Images & Figures === */
+.module-content .content-figure {
+    margin: var(--sp-8) 0;
+    text-align: center;
+}
+
+.module-content .content-img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    cursor: zoom-in;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    display: block;
+    margin: 0 auto;
+}
+
+.module-content .content-img:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.module-content .content-figure figcaption {
+    margin-top: var(--sp-3);
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.5;
+}
+
+/* === Lightbox === */
+#lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 12, 22, 0.88);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-6);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    cursor: zoom-out;
+}
+
+#lightbox-overlay.open {
+    opacity: 1;
+}
+
+.lightbox-inner {
+    position: relative;
+    max-width: min(90vw, 1100px);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+    cursor: default;
+}
+
+.lightbox-img {
+    max-width: 100%;
+    max-height: 80vh;
+    height: auto;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+    display: block;
+}
+
+.lightbox-caption {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14px;
+    text-align: center;
+    font-style: italic;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: -46px;
+    right: -4px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+}
+
+.lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.lightbox-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* === Steps === */
+.module-content .steps {
+    counter-reset: step;
+}
+
+.module-content .steps .step {
+    position: relative;
+    padding-left: var(--sp-12);
+    margin-bottom: var(--sp-6);
+}
+
+.module-content .steps .step::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* === Footer === */
+.site-footer {
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.55);
+    text-align: center;
+    padding: var(--sp-6);
+    font-size: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* === Responsive === */
+@media (max-width: 900px) {
+    .agenda-header,
+    .agenda-row {
+        grid-template-columns: 64px 64px 1fr;
+    }
+
+    .agenda-header span:last-child,
+    .agenda-row .content-desc {
+        display: none;
+    }
+
+    .module-container {
+        grid-template-columns: 1fr;
+    }
+
+    .module-sidebar {
+        position: relative;
+        height: auto;
+        top: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .module-content {
+        padding: var(--sp-6) var(--sp-4);
+    }
+
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+}
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Copilot 365 Training</span>
+            </div>
+            <nav class="header-nav">
+                <a href="#" class="nav-link active" data-view="home">Trang ch&#7911;</a>
+                <a href="#" class="nav-link" data-view="agenda">L&#7883;ch tr&#236;nh</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Home / Agenda View -->
+        <div id="home-view" class="view active">
+            <div class="hero">
+                <div class="hero-badge">Hands-on Lab</div>
+                <h1>Microsoft 365 Copilot</h1>
+                <!-- <p class="hero-subtitle">2 gi&#7901; &middot; 50 ng&#432;&#7901;i d&#249;ng &middot; h&#7841;ng m&#7909;c c&#244;ng vi&#7879;c 3.1</p> -->
+                <p class="hero-desc">Buổi thực hành giúp người dùng khám phá và áp dụng Copilot vào công việc hằng ngày trên Outlook, Teams, Office và AI Agent.
+
+                </p>
+            </div>
+
+            <div class="agenda-section">
+                <h2>L&#7883;ch tr&#236;nh bu&#7893;i h&#7885;c</h2>
+                <div class="agenda-table">
+                    <div class="agenda-header">
+                        <span>Th&#7901;i gian</span>
+                        <span>Th&#7901;i l&#432;&#7907;ng</span>
+                        <span>Module</span>
+                        <span>N&#7897;i dung ch&#237;nh</span>
+                    </div>
+                    <div class="agenda-row" data-module="module-0">
+                        <span class="time">09:00</span>
+                        <span class="duration">10 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('module-0')">Module 1 - Chào mừng và kiểm tra licence</a></span>
+                        <span class="content-desc">Giới thiệu buổi học, kiểm tra licence Copilot và tải file demo</span>
+                    </div>
+                    <div class="agenda-row" data-module="module-1">
+                        <span class="time">09:10</span>
+                        <span class="duration">10 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('module-1')">Module 2 - Copilot là gì</a></span>
+                        <span class="content-desc">Nền tảng Work IQ, ranh giới quyền truy cập, câu trả lời về quyền riêng tư, và các giới hạn</span>
+                    </div>
+                    <div class="agenda-row" data-module="module-2">
+                        <span class="time">09:20</span>
+                        <span class="duration">20 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('module-2')">Module 3 - Nền tảng viết prompt</a></span>
+                        <span class="content-desc">Goal / Context / Source / Expectations, cải thiện dần, tham chiếu file, và Prompt Gallery</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-1">
+                        <span class="time">09:40</span>
+                        <span class="duration">25 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('lab-1')">Lab 1 - Outlook và Teams</a></span>
+                        <span class="content-desc">Tóm tắt chuỗi email, việc đang chờ tôi xử lý, soạn thư trả lời, cập nhật kênh, tóm tắt cuộc họp</span>
+                    </div>
+                    <div class="agenda-row break">
+                        <span class="time">10:05</span>
+                        <span class="duration">5 phút</span>
+                        <span class="module-name"><em>Nghỉ giải lao</em></span>
+                        <span class="content-desc"></span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-2">
+                        <span class="time">10:10</span>
+                        <span class="duration">25 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('lab-2')">Lab 2 - Word và PowerPoint</a></span>
+                        <span class="content-desc">Soạn từ file có sẵn, viết lại và mở rộng, tạo bài thuyết trình từ tài liệu, tóm tắt bài thuyết trình</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-3">
+                        <span class="time">10:35</span>
+                        <span class="duration">20 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('lab-3')">Lab 3 - Excel và ứng dụng Copilot</a></span>
+                        <span class="content-desc">Xu hướng và giá trị bất thường, cột công thức, câu hỏi dự án xuyên ứng dụng, Pages và Notebooks</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-4">
+                        <span class="time">10:55</span>
+                        <span class="duration">20 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('lab-4')">Lab 4 - Agent dựng sẵn của Microsoft</a></span>
+                        <span class="content-desc">Frontier agents: Researcher phân tích tài liệu chuyên sâu, Analyst dựng mô hình tài chính NPV/IRR</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-5">
+                        <span class="time">11:15</span>
+                        <span class="duration">20 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('lab-5')">Lab 5 - AI Agent với Agent Builder</a></span>
+                        <span class="content-desc">Tạo Declarative Agent, cấu hình instructions, knowledge sources và chia sẻ agent</span>
+                    </div>
+                    <div class="agenda-row" data-module="wrap">
+                        <span class="time">11:35</span>
+                        <span class="duration">5 phút</span>
+                        <span class="module-name"><a href="#" onclick="loadModule('wrap')">Tổng kết và bài tập về nhà</a></span>
+                        <span class="content-desc">Ba thói quen cần xây dựng, kế hoạch Ngày 3–6, ghi lại một tình huống sử dụng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Content View -->
+        <div id="module-view" class="view">
+            <div class="module-container">
+                <div class="module-sidebar">
+                    <div class="sidebar-header">
+                        <a href="#" onclick="showHome()" class="back-link">&larr; Quay l&#7841;i l&#7883;ch tr&#236;nh</a>
+                    </div>
+                    <nav class="module-nav" id="module-nav">
+                        <!-- Populated by JS -->
+                    </nav>
+                </div>
+                <div class="module-content" id="module-content">
+                    <!-- Rendered markdown goes here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>SoftwareOne Vietnam Co. Ltd -  Microsoft 365 Copilot Training &copy; 2026</p>
+    </footer>
+
+    <!-- Markdown parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+" crossorigin="anonymous"></script>
+    <!-- Module content (Markdown) -->
+    <script type="text/markdown" id="md-module-0">
+# Module 1 - Chào mừng và kiểm tra licence
+
+**Thời lượng:** 10 phút
+
+---
+
+## Chào mừng đến với Microsoft 365 Copilot Hands-on Lab
+
+Chào mừng anh/chị đến với buổi training **Microsoft 365 Copilot - Hands-on Lab**. Đây là buổi thực hành đầu tiên sau khi tài khoản Microsoft 365 Copilot của anh/chị đã được kích hoạt.
+
+---
+
+## Tại sao chúng ta ở đây?
+
+- Giúp anh/chị **bắt đầu sử dụng Copilot** với chính công việc thực tế hàng ngày
+- Đảm bảo mỗi người đều có thể chạy prompt thành công
+- Xây dựng thói quen sử dụng AI như một phần tự nhiên trong quy trình làm việc
+
+---
+
+## Tiêu chí hoàn thành buổi học
+
+> Mỗi người tham gia phải chạy **ít nhất 3 prompts** với dữ liệu/công việc thực tế của mình.
+
+---
+
+## Nguyên tắc: Chỉ dùng dữ liệu công việc thật
+
+Trong buổi training này, chúng ta sẽ:
+
+- ✅ Sử dụng **email thật** của anh/chị để thực hành với Outlook
+- ✅ Sử dụng **file thật** trên OneDrive/SharePoint
+- ✅ Sử dụng **cuộc họp thật** trong Teams
+- ❌ **Không** dùng dữ liệu mẫu hoặc giả lập
+
+> [!NOTE]
+> Mục đích là anh/chị rời khỏi buổi học với trải nghiệm thực tế, biết chính xác Copilot giúp được gì trong công việc hàng ngày.
+
+---
+
+## Kiểm tra licence
+
+Trước khi bắt đầu, hãy đảm bảo Copilot đã được kích hoạt:
+
+### Cách kiểm tra trong Outlook
+
+1. Mở **Outlook** (web hoặc desktop)
+2. Tìm biểu tượng **Copilot** trên ribbon/toolbar
+3. Nếu thấy biểu tượng Copilot → ✅ Anh/chị đã sẵn sàng
+
+### Cách kiểm tra trong Teams
+
+1. Mở **Microsoft Teams**
+2. Trong một cuộc họp hoặc chat, kiểm tra biểu tượng **Copilot**
+3. Hoặc truy cập [m365.cloud.microsoft](https://m365.cloud.microsoft) và thử chat với Copilot
+
+### Cách kiểm tra trong Word/Excel/PowerPoint
+
+1. Mở bất kỳ ứng dụng nào (Word, Excel, PowerPoint)
+2. Tìm nút **Copilot** trên ribbon
+3. Nếu thấy → ✅ Licence đã được kích hoạt
+
+> [!TIP]
+> Nếu anh/chị không thấy biểu tượng Copilot, hãy báo ngay cho giảng viên để được hỗ trợ kiểm tra licence.
+
+---
+
+## Lịch trình hôm nay
+
+| Thời gian | Nội dung |
+|-----------|----------|
+| 09:00 – 09:10 | Module 1: Chào mừng và kiểm tra licence (đang ở đây) |
+| 09:10 – 09:20 | Module 2: Copilot là gì |
+| 09:20 – 09:40 | Module 3: Nền tảng viết prompt |
+| 09:40 – 10:05 | Lab 1: Outlook và Teams |
+| 10:05 – 10:10 | Nghỉ giải lao |
+| 10:10 – 10:35 | Lab 2: Word và PowerPoint |
+| 10:35 – 10:55 | Lab 3: Excel và ứng dụng Copilot |
+| 10:55 – 11:15 | Lab 4: Agent dựng sẵn của Microsoft |
+| 11:15 – 11:35 | Lab 5: AI Agent với Agent Builder |
+| 11:35 – 11:40 | Tổng kết và bài tập về nhà |
+
+---
+
+## Tải file demo
+
+Các file demo dưới đây sẽ được dùng xuyên suốt các Lab. Hãy tải về và lưu vào **OneDrive** trước khi bắt đầu.
+
+[download-files]
+
+---
+
+Sẵn sàng chưa? Hãy chuyển sang **Module 2** để tìm hiểu Copilot là gì!
+</script>
+    <script type="text/markdown" id="md-module-1">
+# Module 2 - Copilot là gì
+
+**Thời lượng:** 10 phút
+
+---
+
+## Microsoft 365 Copilot là gì?
+
+Microsoft 365 Copilot là trợ lý AI được tích hợp trực tiếp vào các ứng dụng Microsoft 365 mà anh/chị sử dụng hàng ngày - Word, Excel, PowerPoint, Outlook, Teams, và hơn thế nữa.
+
+Copilot kết hợp:
+- **Large Language Models (LLMs)** - khả năng hiểu và tạo ngôn ngữ tự nhiên
+- **Microsoft Graph** - dữ liệu công việc của anh/chị (email, file, cuộc họp, chat)
+- **Ứng dụng Microsoft 365** - nơi anh/chị làm việc mỗi ngày
+
+---
+
+## Work IQ - Copilot hiểu ngữ cảnh công việc
+
+Copilot không chỉ là chatbot thông thường. Nhờ kết nối với Microsoft Graph, Copilot có thể:
+
+- Truy cập **email** anh/chị nhận và gửi
+- Đọc **files** trên OneDrive và SharePoint
+- Xem **cuộc họp** và transcript trong Teams
+- Hiểu **ai đang làm gì** trong tổ chức
+
+> Đây được gọi là **Work IQ** - khả năng hiểu ngữ cảnh công việc cụ thể của anh/chị.
+
+---
+
+## Ranh giới quyền truy cập (Permissions Boundary)
+
+### Copilot chỉ truy cập dữ liệu anh/chị có quyền xem
+
+Đây là nguyên tắc quan trọng nhất:
+
+- ✅ Copilot **có thể** đọc file anh/chị có quyền truy cập
+- ✅ Copilot **có thể** xem email của anh/chị
+- ❌ Copilot **không thể** đọc email của người khác
+- ❌ Copilot **không thể** truy cập file mà anh/chị không có quyền
+
+> [!NOTE]
+> Copilot tuân thủ mô hình bảo mật Microsoft 365 hiện có. Nếu anh/chị không có quyền xem một tài liệu, Copilot cũng không thể truy cập tài liệu đó cho anh/chị.
+
+---
+
+## Câu trả lời về bảo mật và quyền riêng tư
+
+| Câu hỏi | Trả lời |
+|---------|---------|
+| Dữ liệu của tôi có được dùng để huấn luyện AI? | **Không.** Dữ liệu tenant của anh/chị không được dùng để huấn luyện mô hình. |
+| Người khác có thể xem prompt của tôi? | **Không.** Prompt và kết quả chỉ hiển thị với anh/chị. |
+| Admin có thể xem lịch sử prompt? | Chỉ trong audit log nếu tổ chức bật tính năng này. |
+| Copilot có gửi dữ liệu ra ngoài? | Dữ liệu xử lý trong Azure, tuân thủ ranh giới dữ liệu của tenant. |
+
+---
+
+## Giới hạn của Copilot
+
+Copilot rất hữu ích nhưng cũng có giới hạn:
+
+- **Không phải lúc nào cũng đúng** - Copilot có thể "hallucinate" (đưa ra thông tin không chính xác)
+- **Không thay thế chuyên gia** - Kết quả cần được người dùng rà soát
+- **Phụ thuộc vào chất lượng dữ liệu** - "Dữ liệu vào kém, kết quả ra kém"
+- **Giới hạn về ngữ cảnh** - Không thể xử lý file quá lớn hoặc quá nhiều thông tin cùng lúc
+
+> [!TIP]
+> Luôn **rà soát kết quả** trước khi sử dụng. Copilot là trợ lý, không phải người ra quyết định. Anh/chị chịu trách nhiệm cuối cùng với kết quả.
+
+---
+
+## Copilot hoạt động ở đâu?
+
+| Ứng dụng | Khả năng chính |
+|-----------|----------------|
+| **Outlook** | Tóm tắt email, soạn thư, góp ý cải thiện |
+| **Teams** | Recap cuộc họp, tóm tắt chat, hỏi đáp |
+| **Word** | Soạn thảo, dịch, tóm tắt, phân tích |
+| **Excel** | Phân tích dữ liệu, công thức, biểu đồ |
+| **PowerPoint** | Tạo deck, speaker notes, định dạng |
+| **Copilot Chat** | Hỏi đáp xuyên ứng dụng, tìm kiếm thông tin |
+
+---
+
+## Tóm lại
+
+1. Copilot = LLM + Microsoft Graph + Ứng dụng M365
+2. Chỉ truy cập dữ liệu anh/chị có quyền xem
+3. Dữ liệu không dùng để huấn luyện mô hình
+4. Luôn rà soát kết quả - Copilot là trợ lý, không phải nguồn chân lý tuyệt đối
+
+Sẵn sàng học cách viết prompt hiệu quả? Chuyển sang **Module 3**!
+</script>
+    <script type="text/markdown" id="md-module-2">
+# Module 3 - Nền tảng viết prompt
+
+**Thời lượng:** 20 phút
+
+---
+
+## Mục tiêu
+
+Sau module này, anh/chị sẽ:
+
+- Hiểu cấu trúc của một prompt hiệu quả
+- Biết cách cải thiện prompt dần qua nhiều lần
+- Sử dụng tham chiếu file trong prompt
+- Biết nơi tìm prompt mẫu (Prompt Gallery)
+
+---
+
+## Prompt là gì?
+
+**Prompt** là hướng dẫn anh/chị đưa cho Copilot bằng ngôn ngữ tự nhiên. Prompt càng rõ ràng và cụ thể, kết quả càng tốt.
+
+### So sánh prompt kém và prompt tốt
+
+| ❌ Prompt kém | ✅ Prompt tốt |
+|--------------|--------------|
+| "Viết email" | "Soạn email xác nhận tham gia cuộc họp ngày thứ 5, giọng điệu lịch sự và chuyên nghiệp" |
+| "Tóm tắt" | "Tóm tắt 5 điểm chính trong tài liệu này, trình bày dạng bullet points" |
+| "Tạo biểu đồ" | "Tạo biểu đồ cột so sánh doanh thu Q1-Q4 theo khu vực, sắp xếp từ cao đến thấp" |
+
+---
+
+## Framework: Goal / Context / Source / Expectations
+
+Một prompt hiệu quả thường bao gồm 4 thành phần:
+
+### 1. 🎯 Goal (Mục tiêu)
+Anh/chị muốn Copilot làm gì?
+
+> "Tóm tắt...", "Soạn...", "Phân tích...", "Tạo..."
+
+### 2. 📋 Context (Ngữ cảnh)
+Bối cảnh, vai trò, đối tượng nhận
+
+> "...cho cuộc họp với Ban Điều hành", "...email từ khách hàng Nhật Bản"
+
+### 3. 📁 Source (Nguồn dữ liệu)
+Dữ liệu nào Copilot nên tham chiếu?
+
+> "...từ file báo cáo Q2.docx", "...dựa trên chuỗi email này"
+
+### 4. 📐 Expectations (Kỳ vọng đầu ra)
+Format, độ dài, giọng điệu mong muốn
+
+> "...dưới dạng bảng", "...trong 5 bullet points", "...giọng điệu chuyên nghiệp"
+
+---
+
+## Ví dụ áp dụng framework
+
+### Ví dụ 1: Outlook
+
+```
+PROMPT: Tóm tắt các email tôi nhận trong 3 ngày qua [Goal]. 
+Tôi vừa đi công tác về và cần nắm nhanh tình hình [Context]. 
+Trình bày dưới dạng bảng gồm: Chủ đề | Người gửi | Tóm tắt | Việc cần làm [Expectations].
+```
+
+### Ví dụ 2: Word
+
+```
+PROMPT: Dịch toàn bộ tài liệu này sang tiếng Anh [Goal]. 
+Tài liệu sẽ gửi cho đối tác tại Nhật Bản [Context]. 
+Giữ nguyên format và sử dụng văn phong kinh doanh quốc tế [Expectations].
+```
+
+### Ví dụ 3: Excel
+
+```
+PROMPT: Phân tích bảng dữ liệu bán hàng này [Goal] 
+và tìm 5 phát hiện quan trọng nhất [Expectations]. 
+Tập trung vào sự khác biệt giữa các khu vực [Context].
+```
+
+---
+
+## Cải thiện dần qua nhiều lần
+
+Anh/chị không cần viết prompt hoàn hảo ngay lần đầu. Hãy **cải thiện dần**:
+
+1. **Prompt đầu tiên** → Xem kết quả
+2. **Tinh chỉnh** → Thêm chi tiết hoặc thay đổi yêu cầu
+3. **Lặp lại** → Cho đến khi kết quả đạt yêu cầu
+
+### Ví dụ quá trình cải thiện dần
+
+| Lần | Prompt | Vấn đề |
+|-----|--------|--------|
+| 1 | "Tóm tắt email" | Quá chung chung, kết quả dài |
+| 2 | "Tóm tắt email trong 3 ngày qua, dạng bảng" | Tốt hơn, nhưng thiếu đầu việc cần làm |
+| 3 | "Tóm tắt email 3 ngày qua, dạng bảng: Chủ đề \| Người gửi \| Tóm tắt \| Việc cần làm" | ✅ Hoàn chỉnh |
+
+> [!TIP]
+> Không cần xóa chat và bắt đầu lại. Anh/chị có thể tiếp tục hội thoại: "Thêm cột Thời hạn vào bảng trên" hoặc "Rút ngắn phần tóm tắt lại".
+
+---
+
+## Tham chiếu file trong prompt
+
+Trong nhiều ứng dụng, anh/chị có thể tham chiếu file cụ thể:
+
+- **Trong PowerPoint:** Gõ `/` để chọn file Word làm nguồn
+- **Trong Word:** Copilot có thể đọc file đang mở
+- **Trong Copilot Chat:** Gõ `/` để tham chiếu file trên OneDrive/SharePoint
+
+### Ví dụ
+
+> **PROMPT:**
+>
+> Tạo bài thuyết trình 10 slides từ file /Báo cáo xuất khẩu Q2 2026.docx. Tập trung vào kết quả kinh doanh và kế hoạch Q3.
+
+---
+
+## Prompt Gallery
+
+Microsoft cung cấp thư viện prompt mẫu tại:
+
+- **Trong ứng dụng:** Nhấn vào biểu tượng Copilot → xem các gợi ý prompt
+- **Online:** [Copilot Prompt Gallery](https://copilot.cloud.microsoft/prompts)
+
+Anh/chị có thể:
+- Duyệt prompt theo ứng dụng (Word, Excel, Teams...)
+- Duyệt theo vai trò (Marketing, Finance, HR...)
+- Lưu prompt yêu thích để dùng lại
+
+---
+
+## Tóm lại
+
+| Nguyên tắc | Mô tả |
+|------------|--------|
+| **Cụ thể** | Prompt càng chi tiết, kết quả càng chính xác |
+| **Framework** | Goal + Context + Source + Expectations |
+| **Cải thiện dần** | Tinh chỉnh qua nhiều lần, không cần hoàn hảo ngay |
+| **Tham chiếu** | Dùng `/` để chỉ file cụ thể |
+| **Gallery** | Tham khảo prompt mẫu khi cần ý tưởng |
+
+---
+
+Anh/chị đã sẵn sàng thực hành! Chuyển sang **Lab 1** để bắt đầu với Outlook và Teams.
+</script>
+    <script type="text/markdown" id="md-lab-1">
+# Lab 1 - Outlook và Teams
+
+**Thời lượng:** 25 phút | **Ứng dụng:** Outlook, Teams
+
+---
+
+## Mục tiêu
+
+Sau khi hoàn thành lab này, anh/chị sẽ có thể:
+
+- Sử dụng Copilot trong Outlook để tóm tắt chuỗi email dài
+- Soạn email trả lời nhanh với giọng điệu chuyên nghiệp
+- Sử dụng Copilot trong Teams để tóm tắt cuộc họp và hỏi đáp nội dung
+
+---
+
+## Tình huống thực tế
+
+> **Anh Tuấn** - *Chief Financial Officer, Southern Star Seafood Corporation*
+>
+> Anh Tuấn vừa trở về sau chuyến công tác 3 ngày và phải xử lý hơn 50 email chưa đọc cùng nhiều chuỗi trao đổi kéo dài về dòng tiền, công nợ, đầu tư và kế hoạch tài chính. Anh sử dụng Microsoft 365 Copilot trong Outlook để nhanh chóng nắm bắt tình hình.
+
+---
+
+## Phần A: Copilot trong Outlook
+
+### Tính năng chính
+
+| Tính năng | Mô tả |
+|-----------|--------|
+| **Email Summarizing** | Tóm tắt nội dung chuỗi email dài, nêu bật quyết định và các đầu việc cần làm |
+| **Email Drafting** | Soạn email mới hoặc trả lời dựa trên ngữ cảnh cuộc trò chuyện |
+| **Email Coaching** | Gợi ý cải thiện giọng điệu, độ rõ ràng và cấu trúc email |
+
+### Bài tập 1: Tóm tắt email
+
+**Cách thực hiện:**
+
+1. Mở Outlook và chọn một chuỗi email có nhiều thư trao đổi
+2. Nhấn vào nút **Copilot** trên ribbon hoặc nhấn **"Summary by Copilot"** ở đầu chuỗi email
+3. Nhập prompt sau:
+
+> **PROMPT:**
+>
+> Tóm tắt các email tôi đã nhận được trong 3 ngày qua. Trình bày nội dung dưới dạng bảng, gồm các cột: Chủ đề | Thời gian | Người gửi | Tóm tắt | Việc cần làm | Theo dõi
+
+> [!TIP]
+> Anh/chị có thể điều chỉnh prompt bằng cách thêm các yêu cầu cụ thể, ví dụ: "Chỉ liệt kê email cần tôi phê duyệt" hoặc "Ưu tiên email từ Ban Giám đốc".
+
+### Bài tập 2: Dịch email
+
+**Cách thực hiện:**
+
+1. Mở một email bất kỳ bằng tiếng Việt
+2. Nhấn vào nút **Copilot** trong cửa sổ đọc email
+3. Nhập prompt:
+
+> **PROMPT:**
+>
+> Dịch email này sang tiếng Anh
+
+### Bài tập 3: Soạn email trả lời
+
+**Cách thực hiện:**
+
+1. Chọn một email cần trả lời và nhấn **Reply**
+2. Nhấn vào biểu tượng **Copilot** trong khung soạn thảo
+3. Nhập prompt:
+
+> **PROMPT:**
+>
+> Soạn email xác nhận tham gia cuộc họp vào tuần tới và đề nghị bên kia gửi thời gian phù hợp.
+
+> [!NOTE]
+> Sau khi Copilot tạo bản nháp, anh/chị nên đọc lại và chỉnh sửa trước khi gửi. Copilot là trợ lý - anh/chị vẫn là người ra quyết định cuối cùng.
+
+---
+
+## Phần B: Copilot trong Teams
+
+### Tình huống
+
+> **Chị Vy** - *Director of International Sales, Southern Star Seafood Corporation*
+>
+> Chị Vy tham gia cuộc họp trực tuyến với các nhà phân phối quốc tế để thảo luận về kế hoạch xuất khẩu thủy sản. Chị sử dụng Copilot trong Teams để hỏi đáp và tóm tắt nội dung, cùng Translated Live Captions để vượt rào cản ngôn ngữ.
+
+### Tính năng chính
+
+| Tính năng | Mô tả |
+|-----------|--------|
+| **Meeting Recap** | Tóm tắt cuộc họp với các điểm chính, quyết định và các đầu việc cần làm |
+| **Translated Live Captions** | Phụ đề dịch theo thời gian thực trong cuộc họp |
+| **Interpreter** | Nghe nội dung cuộc họp bằng ngôn ngữ mong muốn |
+| **In-meeting Q&A** | Hỏi Copilot về nội dung đang được thảo luận |
+
+### Bài tập 4: Tóm tắt cuộc họp (trong khi họp)
+
+**Cách thực hiện:**
+
+1. Trong cuộc họp Teams, nhấn vào biểu tượng **Copilot** trên thanh công cụ
+2. Nhập prompt:
+
+> **PROMPT:**
+>
+> 1. Tóm tắt lại nội dung cuộc họp cho đến nay và đưa ra những điểm chính cần ghi nhớ.
+> 2. Tóm tắt các câu hỏi và trả lời trong phần Q&A.
+> 3. Có nội dung nào yêu cầu tôi thực hiện hoặc phản hồi không?
+
+### Bài tập 5: Tạo biên bản cuộc họp (sau khi họp)
+
+**Cách thực hiện:**
+
+1. Sau cuộc họp, mở **Recap** trong cuộc họp Teams
+2. Nhấn vào tab **Copilot** 
+3. Nhập prompt:
+
+> **PROMPT:**
+>
+> Tạo biên bản cho cuộc họp này. Trình bày nội dung dưới dạng bảng, gồm các cột: Mục tiêu | Nội dung thảo luận | Quyết định chính | Bước tiếp theo | Người phụ trách | Thời hạn
+
+> [!TIP]
+> Để Copilot có thể tóm tắt cuộc họp, tính năng **Transcription** hoặc **Recording** cần được bật trong cuộc họp.
+
+---
+
+## Tự thực hành
+
+Hãy thử áp dụng với công việc thực tế của anh/chị:
+
+1. Mở Outlook và tóm tắt 3 chuỗi email quan trọng nhất trong tuần
+2. Soạn 1 email trả lời sử dụng Copilot
+3. Trong cuộc họp Teams tiếp theo, bật Copilot và thử hỏi "Tóm tắt những gì đã thảo luận"
+
+---
+
+## Tổng kết
+
+| Anh/chị đã học được | Ứng dụng |
+|-----------------|----------|
+| Tóm tắt chuỗi email dài | Outlook |
+| Soạn và dịch email | Outlook |
+| Tóm tắt cuộc họp theo thời gian thực | Teams |
+| Tạo biên bản cuộc họp | Teams |
+| Sử dụng Translated Live Captions | Teams |
+</script>
+    <script type="text/markdown" id="md-lab-2">
+# Lab 2 - Word và PowerPoint
+
+**Thời lượng:** 25 phút | **Ứng dụng:** Word, PowerPoint
+
+---
+
+## Mục tiêu
+
+Sau khi hoàn thành lab này, anh/chị sẽ có thể:
+
+- Sử dụng Copilot trong Word để dịch và định dạng tài liệu
+- Phân tích nội dung tài liệu với Copilot
+- Tạo bài thuyết trình PowerPoint từ tài liệu Word
+- Thêm speaker notes và chuẩn hóa font chữ
+
+---
+
+## Phần A: Copilot trong Word
+
+### Tình huống
+
+> **Anh Nam** - *Export Sales Manager, Southern Star Seafood Corporation*
+>
+> Anh Nam đang chuẩn bị gửi hồ sơ giới thiệu sản phẩm và báo giá cho một khách hàng tiềm năng tại Nhật Bản. Tài liệu ban đầu được soạn bằng tiếng Việt nhưng cần phiên bản tiếng Anh. Thay vì sử dụng công cụ dịch bên ngoài, anh dùng Copilot trong Word để dịch trực tiếp, giữ nguyên định dạng và cấu trúc.
+
+### Tính năng chính
+
+| Tính năng | Mô tả |
+|-----------|--------|
+| **Document Translation** | Dịch toàn bộ tài liệu sang ngôn ngữ khác, giữ nguyên định dạng |
+| **Document Formatting** | Chuẩn hóa font, heading, đánh số trang |
+| **Content Analysis** | Phân tích và trích xuất thông tin quan trọng từ tài liệu |
+| **Rewrite & Expand** | Viết lại đoạn văn với giọng điệu khác hoặc mở rộng nội dung |
+
+### Bài tập 1: Dịch tài liệu
+
+**Cách thực hiện:**
+
+1. Mở tài liệu Word cần dịch
+2. Nhấn vào biểu tượng **Copilot** trên ribbon hoặc mở Copilot chat panel bên phải
+3. Nhập prompt:
+
+> **PROMPT:**
+>
+> 1. Dịch toàn bộ tài liệu sang tiếng Anh với văn phong phù hợp để gửi khách hàng quốc tế.
+> 2. Kiểm tra bản dịch hiện tại và đề xuất các chỉnh sửa để văn phong tự nhiên hơn.
+
+> [!TIP]
+> Copilot giữ nguyên định dạng, cấu trúc và nội dung kinh doanh của văn bản khi dịch. Anh/chị có thể yêu cầu dịch sang bất kỳ ngôn ngữ nào.
+
+### Bài tập 2: Phân tích tài liệu
+
+**Cách thực hiện:**
+
+1. Mở một tài liệu Word dài (báo cáo, hợp đồng, đề xuất...)
+2. Mở Copilot panel và nhập prompt:
+
+> **PROMPT:**
+>
+> Phân tích tài liệu này và xác định:
+> - Các điểm chính cần lưu ý
+> - Rủi ro tiềm ẩn hoặc điều khoản bất lợi
+> - Các đầu việc cần làm được đề cập
+
+### Bài tập 3: Chuẩn hóa định dạng
+
+**Cách thực hiện:**
+
+1. Mở tài liệu cần định dạng lại
+2. Nhập prompt:
+
+> **PROMPT:**
+>
+> Chuyển toàn bộ nội dung trong tài liệu này thành font Arial, đồng thời đánh số trang và chuẩn hóa toàn bộ heading, subheading.
+
+> [!NOTE]
+> Copilot có thể thay đổi font và cấu trúc heading, nhưng một số thay đổi phức tạp về bố cục có thể cần chỉnh thủ công.
+
+---
+
+## Phần B: Copilot trong PowerPoint
+
+### Tình huống
+
+> **Anh Quang** - *Strategic Planning Manager – SEA, Southern Star Seafood Corporation*
+>
+> Anh Quang đang chuẩn bị trình bày kế hoạch mở rộng thị trường xuất khẩu năm 2027 trước Ban Điều hành. Tài liệu hiện có còn dài, nhiều chữ và chưa đồng nhất về hình thức. Anh sử dụng Copilot trong PowerPoint để tạo speaker notes, chuyển slide phức tạp thành nội dung trực quan và chuẩn hóa font chữ.
+
+### Tính năng chính
+
+| Tính năng | Mô tả |
+|-----------|--------|
+| **Create from file** | Tạo bài thuyết trình từ tài liệu Word hoặc PDF |
+| **Speaker Notes** | Tự động tạo script cho người thuyết trình |
+| **Slide Formatting** | Chuẩn hóa font, màu sắc, layout toàn bộ deck |
+| **Summarize** | Tóm tắt nội dung bài thuyết trình |
+
+### Bài tập 4: Tạo bài thuyết trình từ file Word
+
+**Cách thực hiện:**
+
+1. Mở PowerPoint và tạo file mới
+2. Nhấn **Copilot** trên ribbon
+3. Nhập prompt:
+
+> **PROMPT:**
+>
+> Tạo cho tôi một bài thuyết trình từ file này /Đề xuất hợp tác xuất khẩu Nhật Bản.docx
+
+> [!TIP]
+> Anh/chị có thể tham chiếu file Word trên OneDrive/SharePoint bằng cách gõ "/" để Copilot gợi ý file. File cần được lưu trên cloud (OneDrive hoặc SharePoint).
+
+### Bài tập 5: Tạo speaker notes
+
+**Cách thực hiện:**
+
+1. Mở bài thuyết trình PowerPoint đã có sẵn
+2. Mở Copilot và nhập prompt:
+
+> **PROMPT:**
+>
+> Tạo speaker notes cho toàn bộ bài thuyết trình. Giọng điệu chuyên nghiệp, tự tin và phù hợp với Ban Điều hành. Mỗi slide có thể trình bày trong khoảng 45 giây.
+
+### Bài tập 6: Chuẩn hóa font chữ
+
+**Cách thực hiện:**
+
+1. Trong bài thuyết trình, mở Copilot
+2. Nhập prompt:
+
+> **PROMPT:**
+>
+> Chuyển đổi font của toàn bộ slide thành font Segoe UI và cỡ chữ 14pt cho nội dung, 28pt cho tiêu đề.
+
+---
+
+## Tự thực hành
+
+Hãy thử áp dụng với công việc thực tế của anh/chị:
+
+1. Chọn 1 tài liệu Word và thử dịch sang tiếng Anh
+2. Dùng Copilot để tạo bài PowerPoint từ tài liệu đó
+3. Thêm speaker notes cho bài thuyết trình vừa tạo
+
+---
+
+## Tổng kết
+
+| Anh/chị đã học được | Ứng dụng |
+|-----------------|----------|
+| Dịch tài liệu giữ nguyên định dạng | Word |
+| Phân tích và trích xuất thông tin | Word |
+| Chuẩn hóa định dạng tài liệu | Word |
+| Tạo bài thuyết trình từ file Word | PowerPoint |
+| Tạo speaker notes tự động | PowerPoint |
+| Chuẩn hóa font toàn bộ slide | PowerPoint |
+</script>
+    <script type="text/markdown" id="md-lab-3">
+# Lab 3 - Excel và ứng dụng Copilot
+
+**Thời lượng:** 20 phút | **Ứng dụng:** Excel, Microsoft 365 Copilot Chat
+
+---
+
+## Mục tiêu
+
+Sau khi hoàn thành lab này, anh/chị sẽ có thể:
+
+- Sử dụng Copilot trong Excel để phân tích dữ liệu và tìm ra các phát hiện quan trọng
+- Tạo biểu đồ và conditional formatting với Copilot
+- Kiểm tra dữ liệu trùng lặp và bất thường
+- Sử dụng Copilot app (m365.cloud.microsoft) để hỏi đáp xuyên ứng dụng
+
+---
+
+## Phần A: Copilot trong Excel
+
+### Tình huống
+
+> **Chị Minh Anh** - *Chief Operating Officer, Southern Star Seafood Corporation*
+>
+> Chị Minh Anh đang chuẩn bị trình bày kết quả kinh doanh trước Ban Điều hành. Dữ liệu gồm nhiều giao dịch và khó nhận biết nhanh những điểm đáng chú ý. Chị sử dụng Copilot trong Excel để xác định khu vực doanh thu cao nhất, nhóm sản phẩm có biên lợi nhuận thấp nhất và tạo biểu đồ trực quan.
+
+### Tính năng chính
+
+| Tính năng | Mô tả |
+|-----------|--------|
+| **Insights** | Phân tích dữ liệu và đưa ra các phát hiện quan trọng |
+| **Formula** | Gợi ý và tạo công thức phức tạp |
+| **Formatting** | Conditional formatting, highlight dữ liệu bất thường |
+| **Charts** | Tạo biểu đồ trực quan từ dữ liệu |
+
+> [!NOTE]
+> Để sử dụng Copilot trong Excel, dữ liệu cần được định dạng dưới dạng **Table** (chọn dữ liệu → Insert → Table). Copilot sẽ không hoạt động với dữ liệu dạng range thông thường.
+
+### Bài tập 1: Phân tích tổng quan dữ liệu
+
+**Cách thực hiện:**
+
+1. Mở file Excel chứa dữ liệu bán hàng (đảm bảo dữ liệu đã ở dạng Table)
+2. Nhấn vào **Copilot** trên ribbon
+3. Nhập prompt:
+
+> **PROMPT:**
+>
+> 1. Phân tích workbook này và cho tôi 5 phát hiện quan trọng nhất từ dữ liệu.
+> 2. Tóm tắt các xu hướng nổi bật, các giá trị bất thường và những phát hiện đáng chú ý trong bảng dữ liệu này.
+> 3. Tìm các mối tương quan đáng chú ý giữa các cột dữ liệu.
+
+### Bài tập 2: Kiểm tra chất lượng dữ liệu
+
+**Cách thực hiện:**
+
+1. Trong cùng file Excel, mở Copilot
+2. Nhập prompt:
+
+> **PROMPT:**
+>
+> 1. Kiểm tra dữ liệu và xác định các dòng bị trùng lặp.
+> 2. Tìm các giá trị bị thiếu hoặc bất thường và đề xuất cách xử lý.
+> 3. Tạo công thức để tính doanh thu lũy kế theo tháng.
+
+> [!TIP]
+> Copilot có thể tạo cột mới với công thức phức tạp. Anh/chị có thể yêu cầu "Thêm cột tính profit margin = (Revenue - Cost) / Revenue" và Copilot sẽ tự động áp dụng.
+
+### Bài tập 3: Conditional Formatting
+
+**Cách thực hiện:**
+
+1. Mở Copilot trong Excel
+2. Nhập prompt:
+
+> **PROMPT:**
+>
+> Đánh dấu màu đỏ nhạt những giao dịch có Revenue_USD thấp hơn Budget_Revenue_USD.
+
+### Bài tập 4: Tạo biểu đồ
+
+**Cách thực hiện:**
+
+1. Trong Copilot panel, nhập prompt:
+
+> **PROMPT:**
+>
+> Tạo biểu đồ cột so sánh doanh thu theo khu vực (Region). Sắp xếp từ cao đến thấp.
+
+---
+
+## Phần B: Microsoft 365 Copilot Chat
+
+### Giới thiệu
+
+Microsoft 365 Copilot Chat (truy cập tại [m365.cloud.microsoft](https://m365.cloud.microsoft)) là trợ lý AI có khả năng truy vấn dữ liệu xuyên suốt các ứng dụng Microsoft 365 - email, file, cuộc họp, chat.
+
+### Bài tập 5: Hỏi đáp xuyên ứng dụng
+
+**Cách thực hiện:**
+
+1. Truy cập [m365.cloud.microsoft](https://m365.cloud.microsoft)
+2. Trong khung chat Copilot, thử các prompt:
+
+> **PROMPT:**
+>
+> Tóm tắt các email quan trọng tôi nhận được trong tuần này liên quan đến dự án xuất khẩu.
+
+> **PROMPT:**
+>
+> Tìm file PowerPoint nào tôi đã chỉnh sửa gần đây nhất liên quan đến kế hoạch Q3.
+
+> **PROMPT:**
+>
+> Trong cuộc họp tuần trước với nhóm Sales, có đầu việc nào được giao cho tôi không?
+
+> [!TIP]
+> Copilot Chat có thể tìm kiếm thông tin trong email, files trên OneDrive/SharePoint, cuộc họp Teams, và chat Teams. Đây là cách nhanh nhất để tìm thông tin phân tán ở nhiều nơi.
+
+---
+
+## Tự thực hành
+
+Hãy thử áp dụng với công việc thực tế của anh/chị:
+
+1. Mở một file Excel với dữ liệu thực và yêu cầu Copilot phân tích 3 phát hiện quan trọng
+2. Thử tạo 1 biểu đồ từ dữ liệu của anh/chị
+3. Vào Copilot Chat và hỏi "Tóm tắt tuần làm việc của tôi"
+
+---
+
+## Tổng kết
+
+| Anh/chị đã học được | Ứng dụng |
+|-----------------|----------|
+| Phân tích dữ liệu và tìm ra phát hiện | Excel |
+| Kiểm tra dữ liệu trùng lặp/bất thường | Excel |
+| Conditional formatting tự động | Excel |
+| Tạo biểu đồ từ prompt | Excel |
+| Hỏi đáp xuyên ứng dụng | Copilot Chat |
+| Tìm kiếm thông tin phân tán | Copilot Chat |
+</script>
+    <script type="text/markdown" id="md-lab-4">
+# Lab 4 - Agent dựng sẵn của Microsoft (Researcher & Analyst)
+
+**Thời lượng:** 20 phút | **Ứng dụng:** Microsoft 365 Copilot - Frontier Agents
+
+---
+
+## Mục tiêu
+
+Trước khi tự tay xây dựng agent ở Lab 5, hãy làm quen với các **agent dựng sẵn** mạnh mẽ mà Microsoft đã tích hợp sẵn trong Microsoft 365 Copilot. Sau khi hoàn thành lab này, anh/chị sẽ có thể:
+
+- Hiểu **Frontier Agent** là gì và khác gì so với chat Copilot thông thường
+- Dùng **Researcher agent** để phân tích sâu một tài liệu phức tạp, tổng hợp thông tin trải dài nhiều phần
+- Dùng **Analyst agent** để trích xuất dữ liệu và dựng mô hình tài chính (NPV, IRR) từ một báo cáo
+- Biết khi nào nên dùng Researcher, khi nào nên dùng Analyst
+
+---
+
+## Khái niệm cần biết
+
+| Khái niệm | Giải thích |
+|-----------|------------|
+| **Frontier Agent** | Nhóm agent dựng sẵn của Microsoft, chạy trên các mô hình suy luận (reasoning) tiên tiến. Được tối ưu cho các tác vụ chuyên sâu, không chỉ trò chuyện thông thường |
+| **Researcher** | Agent chuyên **suy luận và tổng hợp** - đọc tài liệu dài, đối chiếu chéo nhiều phần, và tạo ra phân tích ở cấp độ điều hành. Coi như "cố vấn chiến lược" của anh/chị |
+| **Analyst** | Agent chuyên **xử lý dữ liệu** - trích bảng từ tài liệu, tính toán, dựng mô hình, tạo biểu đồ và xuất file Excel. Coi như "chuyên viên mô hình tài chính" của anh/chị |
+| **Grounding** | Neo câu trả lời của agent vào một nguồn dữ liệu cụ thể (ở đây là file PDF anh/chị tải lên) để đảm bảo độ chính xác |
+
+> [!NOTE]
+> Frontier agents (Researcher, Analyst, Cowork...) yêu cầu **license Microsoft 365 Copilot**. Chúng khác với chat Copilot thông thường: được thiết kế để "suy nghĩ lâu hơn" và cho kết quả sâu hơn, thay vì trả lời tức thì.
+
+---
+
+## Chuẩn bị: Tải tài liệu mẫu
+
+Cả hai tình huống dưới đây đều dùng chung một file PDF báo cáo mẫu.
+
+1. Tải file báo cáo mẫu: [Contoso Grand Hotel Performance Report](https://github.com/microsoft/mcs-labs/raw/main/labs/agent-builder-m365/Contoso_Grand_Hotel_Performance_Report.pdf)
+2. Lưu vào nơi dễ tìm (Desktop hoặc Downloads)
+
+> [!NOTE]
+> Đây là báo cáo hư cấu dài khoảng 20 trang, gồm **18 phần** với bảng biểu, dữ liệu tài chính và các chỉ số vận hành. Anh/chị sẽ tải cùng file này lên cho cả Researcher và Analyst để thấy hai agent trích xuất giá trị khác nhau như thế nào từ cùng một nguồn.
+
+---
+
+## Tình huống 1: Phân tích chuyên sâu với Researcher agent
+
+> **Bối cảnh:** Anh/chị là Phó Chủ tịch vùng đang xem xét báo cáo hoạt động thường niên của Contoso Grand Hotel & Resort. Thay vì tự đọc hết 18 phần, anh/chị muốn dùng Researcher agent để nhanh chóng xác định các vấn đề vận hành cấp bách nhất và kiểm tra xem các khuyến nghị trong báo cáo có bao quát hết vấn đề hay không.
+
+### Bước 1: Mở Researcher agent
+
+1. Truy cập [Microsoft 365 Copilot](https://m365.cloud.microsoft/)
+2. Trong danh sách agent ở thanh bên trái, tìm **Researcher**. Anh/chị cũng có thể mở bằng cách gõ `@Researcher` trong ô chat
+
+> [!TIP]
+> Researcher là một trong các **frontier agent** của Microsoft - dùng mô hình suy luận nâng cao. Nó xuất sắc ở việc phân tích tài liệu sâu, đối chiếu chéo nhiều phần và tổng hợp thông tin phức tạp.
+
+### Bước 2: (Khuyến nghị) Chọn chế độ Critique
+
+Trong phần header của khung chat Researcher (góc trên bên phải), nhấn vào pill chọn chế độ (mặc định là **Auto**) và chuyển sang **Critique**.
+
+> [!NOTE]
+> Với các PDF dài, chế độ **Critique** thường cho kết quả hội tụ ổn định hơn Auto. Các chế độ khác (Model Council, Claude) cũng dùng được nhưng thường chậm hơn.
+
+### Bước 3: Tải file lên
+
+Nhấn nút **+ (Add and manage sources)** cạnh ô nhập tin nhắn → chọn **Upload images and files** → chọn file `Contoso_Grand_Hotel_Performance_Report.pdf`. Chờ xác nhận tải lên xong rồi mới tiếp tục.
+
+### Bước 4: Gửi prompt phân tích
+
+Sau khi file đã tải lên, dán prompt sau và nhấn **Send**:
+
+> **PROMPT:**
+>
+> Tạo một bản tóm tắt điều hành (executive briefing) cho Tổng Giám đốc, nêu năm vấn đề vận hành cấp bách nhất, nguyên nhân gốc rễ, tác động tài chính và giải pháp khuyến nghị cho từng vấn đề - tất cả đều lấy nguồn từ báo cáo này.
+
+> [!NOTE]
+> Researcher thường sẽ hỏi lại một câu làm rõ về đối tượng người đọc, cách định nghĩa "cấp bách" và độ dài mong muốn. Hãy nhấn vào một gợi ý (suggestion chip) hoặc gõ "cứ tiến hành" / "proceed" rồi nhấn **Send** - nhấn chip chỉ điền vào ô chat chứ không tự gửi. Sau khi anh/chị trả lời, Researcher sẽ bắt đầu suy luận.
+
+> [!NOTE]
+> **Quan trọng:** Researcher là agent suy luận sâu - với một PDF ~20 trang, một prompt thường mất **10–25 phút** để cho kết quả hoàn chỉnh. Anh/chị **không cần ngồi chờ**: cứ gửi prompt, chuyển sang Tình huống 2 (Analyst), rồi quay lại khi danh sách chat báo Researcher đã xong. Nếu hết giờ lab mà Researcher vẫn đang chạy, cứ để nguyên tab và chuyển sang Lab 5 - anh/chị có thể xem kết quả sau buổi học. Nếu sau ~25 phút vẫn chưa xong, nhấn **Stop** và dùng kết quả tạm.
+
+### Bước 5: Quan sát kết quả
+
+Khi Researcher trả lời, hãy quan sát cách agent:
+
+- Xác định các vấn đề trải khắp nhiều phần (buồng phòng, WiFi, HVAC, biên lợi nhuận F&B, bảo trì thang máy)
+- Truy ngược mỗi vấn đề về nguyên nhân gốc rễ bằng dữ liệu từ những phần khác nhau
+- Định lượng tác động tài chính bằng cách rút số liệu doanh thu, chi phí và khiếu nại từ nhiều bảng
+- Ánh xạ từng vấn đề tới khuyến nghị cụ thể trong Phần 16
+- Tạo ra một bản tóm tắt có cấu trúc, sẵn sàng trình lãnh đạo
+
+> [!TIP]
+> Sức mạnh của prompt này nằm ở việc buộc agent **tổng hợp chéo nhiều phần** - không phần đơn lẻ nào chứa đủ câu trả lời. Thử hỏi tiếp: *"Lập luận phản biện mạnh nhất chống lại khuyến nghị hàng đầu của anh/chị là gì?"* để xem Researcher tư duy phản biện.
+
+### Xuất kết quả
+
+Nhấn **Edit in Pages** ở cuối câu trả lời để mở trong trình soạn thảo Pages. Từ menu **Create** trên thanh công cụ, anh/chị có thể xuất ra **Word** hoặc **PDF**.
+
+---
+
+## Tình huống 2: Mô hình tài chính với Analyst agent
+
+> **Bối cảnh:** Báo cáo Contoso Grand Hotel đề xuất 2,975 triệu USD đầu tư vốn cho mười sáng kiến, nhưng chỉ đưa ra thời gian hoàn vốn đơn giản (simple payback). Là Giám đốc Tài chính (CFO), anh/chị cần phân tích NPV và IRR đúng chuẩn trước khi phê duyệt. Anh/chị sẽ dùng Analyst agent để dựng phân tích này từ dữ liệu báo cáo.
+
+Trong khi Researcher (Tình huống 1) vẫn đang suy luận ở nền, hãy chuyển sang **Analyst agent** để làm việc với cùng file báo cáo.
+
+### Bước 1: Mở Analyst agent
+
+1. Truy cập [Microsoft 365 Copilot](https://m365.cloud.microsoft/)
+2. Chọn **Analyst** từ bộ chọn agent, hoặc gõ `@Analyst` trong ô chat
+
+> [!TIP]
+> Nếu **Researcher** giỏi suy luận và tổng hợp, thì **Analyst** được xây riêng cho công việc **nặng về dữ liệu** - trích bảng từ tài liệu, tính toán, dựng mô hình, tạo biểu đồ và xuất file có cấu trúc như Excel.
+
+### Bước 2: Tải file lên
+
+Nhấn **+ (Add and manage sources)** → **Upload images and files** → chọn **cùng file PDF** anh/chị đã dùng ở Tình huống 1.
+
+> [!NOTE]
+> Anh/chị dùng lại đúng file PDF của Tình huống 1, nhưng với một agent hoàn toàn khác. Đây là minh chứng cho việc các frontier agent khác nhau có thể khai thác giá trị khác nhau từ cùng một tài liệu nguồn.
+
+### Bước 3: Gửi prompt phân tích tài chính
+
+Dán prompt sau và nhấn **Send**:
+
+> **PROMPT:**
+>
+> Dựa trên dữ liệu khuyến nghị ở Phần 16 của báo cáo hoạt động khách sạn này, hãy xây dựng phân tích ROI chi tiết cho từng khuyến nghị trong số 10 khuyến nghị (R1 đến R10). Với mỗi khuyến nghị, trích chi phí đầu tư và ROI hàng năm ước tính từ báo cáo, sau đó tính:
+> 1. Giá trị hiện tại thuần (NPV) với tỷ lệ chiết khấu 8% trong 5 năm
+> 2. Tỷ suất hoàn vốn nội bộ (IRR)
+> 3. Thời gian hoàn vốn (cả simple và discounted)
+> 4. Lợi ích ròng luỹ kế 5 năm (tổng lợi nhuận trừ đầu tư)
+>
+> Giả định ROI hàng năm bắt đầu từ Năm 1 và không đổi trong 5 năm. Với hiện đại hoá thang máy (R5), giả định khoản đầu tư 1,2 triệu USD được chia đều cho Năm 0 và Năm 1, lợi nhuận bắt đầu từ Năm 2. Với các chương trình chi phí thường niên (R7, R10), coi khoản đầu tư hàng năm là chi phí lặp lại mỗi năm.
+>
+> Trình bày kết quả trong một bảng xếp hạng theo NPV (cao đến thấp). Thêm một cột cho biết mỗi khuyến nghị tạo ra hay phá huỷ giá trị ở ngưỡng lãi suất 8%. Sau đó đưa ra khuyến nghị tổng hợp: khoản đầu tư nào nên phê duyệt, khoản nào ở mức cận biên, khoản nào nên hoãn - thuần tuý dựa trên phân tích tài chính.
+
+### Bước 4: Quan sát kết quả
+
+Hãy quan sát cách Analyst agent:
+
+- Trích chi phí đầu tư và lợi nhuận hàng năm từ 10 khuyến nghị ở Phần 16
+- Dựng mô hình dòng tiền chiết khấu (DCF) cho từng khuyến nghị
+- Tính NPV với tỷ lệ chiết khấu 8% đã chỉ định
+- Tính IRR cho từng khoản đầu tư
+- Xác định thời gian hoàn vốn (cả simple và discounted)
+- Xếp hạng cả 10 khuyến nghị theo giá trị tài chính
+- Chỉ ra khoản nào tạo ra / phá huỷ giá trị ở ngưỡng lãi suất
+- Đưa ra khuyến nghị phê duyệt / hoãn rõ ràng
+
+> [!NOTE]
+> **Quan trọng:** Báo cáo gốc chỉ có thời gian hoàn vốn đơn giản (bỏ qua giá trị thời gian của tiền). Analyst agent tạo ra **NPV và IRR** - các chỉ số tài chính chuẩn mực mà CFO thực sự dùng để đánh giá dự án đầu tư. Đây là ví dụ mạnh mẽ cho thấy Analyst có thể **nâng tầm phân tích vượt ra ngoài tài liệu nguồn**.
+
+### Bước 5: Phân tích mở rộng (tuỳ chọn)
+
+Nếu còn thời gian, thử prompt tiếp theo:
+
+> **PROMPT:**
+>
+> Bây giờ hãy tạo biểu đồ thể hiện NPV so với Chi phí đầu tư cho cả 10 khuyến nghị, với kích thước bong bóng biểu thị IRR.
+
+---
+
+## Researcher hay Analyst? Chọn thế nào
+
+| Anh/chị cần... | Dùng agent |
+|------------|------------|
+| Tổng hợp, suy luận chiến lược, đối chiếu chéo tài liệu dài | **Researcher** |
+| Đọc và tóm tắt báo cáo phức tạp cho lãnh đạo | **Researcher** |
+| Trích bảng, tính toán, dựng mô hình tài chính | **Analyst** |
+| Tạo biểu đồ, xuất Excel, phân tích số liệu | **Analyst** |
+
+---
+
+## Tổng kết
+
+| Anh/chị đã học được | Chi tiết |
+|-----------------|----------|
+| Frontier agents là gì | Agent dựng sẵn dùng mô hình suy luận nâng cao |
+| Dùng Researcher | Phân tích sâu, tổng hợp chéo nhiều phần của tài liệu dài |
+| Quy trình "gửi rồi quay lại" | Researcher chạy lâu - cứ gửi prompt và làm việc khác |
+| Dùng Analyst | Trích dữ liệu và dựng mô hình NPV/IRR từ báo cáo |
+| Grounding bằng file | Tải PDF lên để neo câu trả lời vào nguồn cụ thể |
+| Chọn đúng agent | Researcher = cố vấn chiến lược; Analyst = chuyên viên tài chính |
+
+> [!TIP]
+> Ở Lab 5, anh/chị sẽ chuyển từ **dùng** agent dựng sẵn sang **tự xây dựng** agent của riêng mình với Agent Builder.
+</script>
+    <script type="text/markdown" id="md-lab-5">
+# Lab 5 - Xây dựng AI Agent với Agent Builder
+
+**Thời lượng:** 20 phút | **Ứng dụng:** Microsoft 365 Copilot Chat, Agent Builder
+
+---
+
+## Mục tiêu
+
+Sau khi hoàn thành lab này, anh/chị sẽ có thể:
+
+- Hiểu sự khác biệt giữa **Declarative Agent** và **Custom Engine Agent**
+- Tạo một AI Agent hoàn chỉnh chỉ bằng ngôn ngữ tự nhiên - không cần code
+- Cấu hình instructions, knowledge sources và starter prompts cho agent
+- Chia sẻ agent với đồng nghiệp
+
+---
+
+## Khái niệm cần biết
+
+| Khái niệm | Giải thích |
+|-----------|------------|
+| **Agent** | Trợ lý AI được tuỳ chỉnh, có thể trả lời câu hỏi và hướng dẫn người dùng dựa trên instructions và knowledge sources đã cấu hình |
+| **Declarative Agent** | Loại agent đơn giản, được cấu hình qua instructions, prompts và knowledge sources. Chạy trên nền tảng Copilot, phù hợp cho các tình huống có phạm vi rõ ràng |
+| **Custom Engine Agent** | Loại agent nâng cao, có orchestration, knowledge base và execution engine riêng. Không phụ thuộc Copilot, phù hợp cho tình huống phức tạp |
+| **Grounding** | Quá trình gắn kết responses của agent với các nguồn dữ liệu cụ thể (website, SharePoint, file) để đảm bảo độ chính xác |
+| **Instruction** | Cấu hình định nghĩa cách agent hoạt động - giọng điệu, tính cách, ưu tiên và giới hạn |
+| **Starter Prompts** | Các câu hỏi gợi ý hiển thị trên giao diện chat để hướng dẫn người dùng bắt đầu |
+
+> [!NOTE]
+> **Microsoft 365 Copilot** là bản trả phí ($30/user/month) tích hợp sâu vào Office apps và được grounded trên dữ liệu tổ chức (email, file, cuộc họp). **Copilot Chat** là bản miễn phí dành cho doanh nghiệp, tương đương ChatGPT nhưng trong môi trường Microsoft 365, sử dụng dữ liệu từ web.
+
+---
+
+## Tình huống
+
+> Anh/chị muốn tạo một AI agent hỗ trợ đồng nghiệp học về Microsoft 365 Copilot - giải thích các khái niệm, phân biệt các loại agent, và trả lời câu hỏi dựa trên tài liệu chính thức của Microsoft.
+
+---
+
+## Phần A: Truy cập Agent Builder
+
+### Bước 1: Mở Microsoft 365 Copilot Chat
+
+1. Mở trình duyệt và truy cập [https://m365.cloud.microsoft/](https://m365.cloud.microsoft/)
+2. Đảm bảo URL là `https://m365.cloud.microsoft/` - **không phải** `https://copilot.cloud.microsoft/`
+3. Chuyển sang tab **Chat**
+
+> [!TIP]
+> Nếu anh/chị có cả Microsoft 365 Copilot license và Copilot Chat, anh/chị sẽ thấy toggle **Work / Web** trên giao diện. Đảm bảo anh/chị đang ở tab **Web** (Copilot Chat) cho lab này.
+
+### Bước 2: Mở Agent Builder
+
+1. Trong panel bên trái, tìm mục **Agents** và mở rộng nó
+2. Nhấn **New agent** để bắt đầu tạo agent mới
+
+> [!TIP]
+> Nếu không thấy nút **New agent**, thử nhấn `Ctrl + F5` để refresh. Tài khoản của anh/chị có thể đang trong quá trình khởi tạo dịch vụ.
+
+---
+
+## Phần B: Tạo Agent bằng ngôn ngữ tự nhiên
+
+### Bước 3: Mô tả agent bằng tiếng tự nhiên
+
+1. Chọn tab **Describe**
+2. Nhập mô tả sau vào ô input và nhấn **Send**:
+
+> **PROMPT:**
+>
+> Tôi muốn xây dựng một agent kiểu giáo viên, giúp người dùng tìm hiểu về Microsoft 365 Copilot tại công ty chúng tôi. Agent cần giải thích các tính năng Copilot trong Outlook, Teams, Word, Excel và PowerPoint. Agent nên đặt câu hỏi để kiểm tra và củng cố hiểu biết của người dùng, khuyến khích khám phá và đóng vai trò là người hướng dẫn am hiểu.
+
+Agent Builder sẽ tự động tạo **tên**, **mô tả**, **instructions** và **starter prompts** dựa trên mô tả của anh/chị.
+
+### Bước 4: Tinh chỉnh tên và giọng điệu
+
+Nếu tên agent không phải là "Copilot Trainer", nhập prompt sau:
+
+> **PROMPT:**
+>
+> Đặt tên agent là "Copilot Trainer". Giọng điệu nên thân thiện, gần gũi và dễ hiểu. Phù hợp với nhân viên văn phòng không có chuyên môn kỹ thuật.
+
+### Bước 5: Định nghĩa giới hạn của agent
+
+Nếu được hỏi về phạm vi hoạt động, trả lời:
+
+> **PROMPT:**
+>
+> Agent chỉ trả lời các câu hỏi liên quan đến Microsoft 365 Copilot và các ứng dụng Office 365. Không trả lời các câu hỏi không liên quan. Luôn hướng người dùng đến giải pháp đúng dựa trên kiến thức của anh/chị.
+
+---
+
+## Phần C: Thêm Knowledge Sources
+
+### Bước 6: Gắn kết agent với nguồn tài liệu chính thức
+
+Agent Builder sẽ hỏi về knowledge sources. Cung cấp các URL sau:
+
+> **PROMPT:**
+>
+> Thêm các URL sau làm knowledge sources: https://learn.microsoft.com/en-us/copilot/microsoft-365/ và https://learn.microsoft.com/en-us/microsoft-365-copilot/
+
+> [!TIP]
+> Anh/chị có thể thêm URL với độ sâu tối đa 2 cấp. Ví dụ: `https://www.domain.com/level1/level2` - tất cả các trang con bên dưới URL đó đều sẽ được dùng làm nguồn grounding.
+
+---
+
+## Phần D: Hoàn thiện cấu hình
+
+### Bước 7: Xem và chỉnh sửa trong tab Configure
+
+1. Chuyển sang tab **Configure**
+2. Xem lại toàn bộ cấu hình được tạo tự động:
+   - **Name** - tên agent
+   - **Description** - mô tả ngắn
+   - **Instructions** - hành vi và giới hạn của agent
+   - **Knowledge sources** - các URL đã thêm
+   - **Starter prompts** - các câu hỏi gợi ý
+
+3. Trong phần **Knowledge**, bật toggle **"Only use selected sources"** để agent chỉ dùng các knowledge sources đã cấu hình, không dùng kiến thức chung của LLM
+
+> [!NOTE]
+> Bật "Only use selected sources" giúp agent cho kết quả chính xác và có thể kiểm chứng hơn, nhưng cũng hạn chế khả năng trả lời các câu hỏi ngoài phạm vi nguồn dữ liệu đã cung cấp.
+
+### Bước 8: Test agent trước khi publish
+
+1. Dùng **Test pane** bên phải để thử agent
+2. Nhập câu hỏi thử:
+
+> **PROMPT:**
+>
+> Copilot trong Outlook có thể làm gì để giúp tôi xử lý email nhanh hơn?
+
+3. Kiểm tra xem câu trả lời có chính xác và phù hợp với giọng điệu mong muốn không
+
+### Bước 9: Tạo và chia sẻ agent
+
+1. Nhấn **Create** ở góc trên bên phải để publish agent
+2. Sau khi tạo xong, anh/chị sẽ nhận được một **liên kết chia sẻ**
+3. Chia sẻ liên kết này với đồng nghiệp để họ có thể dùng agent của anh/chị
+4. Nhấn **Go to agent** để thử nghiệm agent đã publish
+
+---
+
+## Phần E: Thử nghiệm Agent đã hoàn thành
+
+Sau khi agent được tạo, thử các câu hỏi sau:
+
+> **PROMPT:**
+>
+> Tôi mới bắt đầu dùng Copilot. Tôi nên bắt đầu từ đâu?
+
+> **PROMPT:**
+>
+> Copilot trong Teams có thể tóm tắt cuộc họp không? Cần điều kiện gì?
+
+> **PROMPT:**
+>
+> Sự khác biệt giữa Copilot trong Word và Copilot Chat là gì?
+
+---
+
+## Tự thực hành: Tạo agent cho tình huống của anh/chị
+
+Bây giờ hãy thử tạo một agent phù hợp với công việc thực tế của anh/chị:
+
+1. **Xác định chủ đề** - Agent sẽ hỗ trợ mảng gì? (onboarding nhân viên, FAQ IT, hỗ trợ quy trình nội bộ...)
+2. **Xác định giọng điệu** - Trang trọng hay thân thiện? Dành cho ai?
+3. **Xác định knowledge sources** - Website hoặc SharePoint nào sẽ làm nguồn dữ liệu?
+4. **Thiết kế starter prompts** - 3-5 câu hỏi mà người dùng thường xuyên hỏi nhất
+
+---
+
+## Tổng kết
+
+| Anh/chị đã học được | Chi tiết |
+|-----------------|----------|
+| Tạo Declarative Agent | Dùng ngôn ngữ tự nhiên, không cần code |
+| Cấu hình instructions | Định nghĩa tính cách, giới hạn và hành vi |
+| Thêm knowledge sources | Grounding agent với tài liệu chính thức |
+| Kiểm soát phạm vi | Bật "Only use selected sources" |
+| Publish và chia sẻ | Tạo liên kết chia sẻ cho đồng nghiệp |
+| Test và cải thiện | Thử nghiệm và cải thiện agent dần |
+
+> [!TIP]
+> Để cập nhật agent sau khi đã tạo: nhấn **...** cạnh tên agent → chọn **Edit**, hoặc vào **Create agent** → chọn **My agents**.
+</script>
+    <script type="text/markdown" id="md-wrap">
+# Tổng kết và bài tập về nhà
+
+**Thời lượng:** 5 phút
+
+---
+
+## Tổng kết buổi học
+
+Chúc mừng! Anh/chị đã hoàn thành **Microsoft 365 Copilot - Hands-on Lab**. 
+
+Hôm nay anh/chị đã:
+
+- ✅ Hiểu Copilot là gì và cách nó hoạt động
+- ✅ Học framework viết prompt: Goal / Context / Source / Expectations  
+- ✅ Thực hành Copilot trong Outlook (tóm tắt, soạn email)
+- ✅ Thực hành Copilot trong Teams (recap cuộc họp)
+- ✅ Thực hành Copilot trong Word (dịch, phân tích tài liệu)
+- ✅ Thực hành Copilot trong PowerPoint (tạo bài thuyết trình, speaker notes)
+- ✅ Thực hành Copilot trong Excel (phân tích, biểu đồ)
+- ✅ Trải nghiệm Copilot Chat (hỏi đáp xuyên ứng dụng)
+
+---
+
+## Ba thói quen cần xây dựng
+
+Để Copilot thực sự hữu ích, hãy biến nó thành thói quen hàng ngày:
+
+### 🌅 Buổi sáng: "Cập nhật tình hình cho tôi"
+> Mỗi sáng khi bắt đầu làm việc, hỏi Copilot: "Tóm tắt những gì tôi bỏ lỡ từ hôm qua"
+
+### 📧 Trước khi gửi email quan trọng: "Góp ý email giúp tôi"  
+> Trước khi nhấn Send, dùng tính năng góp ý của Copilot: "Kiểm tra giọng điệu và đề xuất cải thiện"
+
+### 📝 Sau cuộc họp: "Tôi đã bỏ lỡ điều gì?"
+> Sau mỗi cuộc họp, hỏi Copilot: "Tóm tắt cuộc họp và liệt kê các đầu việc của tôi"
+
+---
+
+## Kế hoạch cho Ngày 3–6
+
+Trong những ngày tiếp theo, hãy tiếp tục thực hành:
+
+| Ngày | Thử thách |
+|------|-----------|
+| **Ngày 3** | Dùng Copilot tóm tắt ít nhất 5 chuỗi email |
+| **Ngày 4** | Dùng Copilot soạn 3 email trả lời |
+| **Ngày 5** | Dùng Copilot trong một cuộc họp Teams thực tế |
+| **Ngày 6** | Dùng Copilot để tạo hoặc chỉnh sửa 1 tài liệu Word/PowerPoint |
+
+---
+
+## Bài tập về nhà: Ghi lại một tình huống sử dụng
+
+Trước buổi training tiếp theo, hãy ghi lại **1 tình huống sử dụng thực tế** mà Copilot đã giúp anh/chị:
+
+### Mẫu ghi chép:
+
+| Mục | Nội dung |
+|-----|----------|
+| **Tình huống** | Anh/chị đang làm gì? |
+| **Ứng dụng** | Dùng Copilot ở đâu? (Outlook/Teams/Word/Excel/PPT) |
+| **Prompt** | Anh/chị đã gõ prompt gì? |
+| **Kết quả** | Copilot trả lời có hữu ích không? |
+| **Thời gian tiết kiệm** | Ước tính tiết kiệm được bao nhiêu phút? |
+| **Đánh giá** | ⭐⭐⭐⭐⭐ (1-5 sao) |
+
+> [!TIP]
+> Hãy chia sẻ tình huống sử dụng tốt nhất của anh/chị với đồng nghiệp. Đây là cách tốt nhất để cả nhóm cùng học hỏi.
+
+---
+
+## Tài nguyên hữu ích
+
+- [Microsoft Copilot Prompt Gallery](https://copilot.cloud.microsoft/prompts) - Thư viện prompt mẫu
+- [Microsoft 365 Copilot Documentation](https://learn.microsoft.com/copilot/microsoft-365/) - Tài liệu chính thức
+- [Copilot Lab](https://copilot.cloud.microsoft/prompts) - Nơi khám phá và lưu prompt
+
+---
+
+## Cảm ơn và hẹn gặp lại!
+
+Nếu có thắc mắc, đừng ngại liên hệ nhóm IT hoặc giảng viên. Chúc anh/chị thành công với Copilot!
+</script>
+
+    <script>
+// Demo file download links - update SharePoint URLs here when ready
+const demoFiles = [
+    { name: 'Southern Star Seafood - Sales Data (Excel)', desc: 'Dữ liệu bán hàng dùng cho Lab 3', icon: 'excel', url: '#' },
+    { name: 'Đề xuất hợp tác xuất khẩu Nhật Bản (Word)', desc: 'Tài liệu xuất khẩu dùng cho Lab 2', icon: 'word', url: '#' },
+    { name: 'Thị trường ngành thủy sản (PowerPoint)', desc: 'Bài thuyết trình dùng cho Lab 2', icon: 'powerpoint', url: '#' },
+];
+
+// Module definitions; each module's markdown is embedded below in <script type="text/markdown" id="md-<key>">
+const modules = {
+    'module-0': { title: 'Module 1 - Chào mừng và kiểm tra licence' },
+    'module-1': { title: 'Module 2 - Copilot là gì' },
+    'module-2': { title: 'Module 3 - Nền tảng viết prompt' },
+    'lab-1':    { title: 'Lab 1 - Outlook và Teams' },
+    'lab-2':    { title: 'Lab 2 - Word và PowerPoint' },
+    'lab-3':    { title: 'Lab 3 - Excel và ứng dụng Copilot' },
+    'lab-4':    { title: 'Lab 4 - Agent dựng sẵn của Microsoft' },
+    'lab-5':    { title: 'Lab 5 - AI Agent với Agent Builder' },
+    'wrap':     { title: 'Tổng kết và bài tập về nhà' }
+};
+
+// Current active module
+let currentModule = null;
+
+// Load a module by its key
+async function loadModule(moduleKey) {
+    const module = modules[moduleKey];
+    if (!module) return;
+
+    currentModule = moduleKey;
+
+    try {
+        const block = document.getElementById(`md-${moduleKey}`);
+        if (!block) throw new Error(`Missing markdown block md-${moduleKey}`);
+        // Drop the newline that follows the opening <script> tag
+        const markdown = block.textContent.replace(/^\n/, '');
+
+        // Render markdown to HTML
+        const html = marked.parse(markdown);
+
+        // Update content area
+        document.getElementById('module-content').innerHTML = html;
+
+        // Process custom blocks (tips, notes, prompt cards)
+        processCustomBlocks();
+
+        // Update sidebar navigation
+        updateSidebar(moduleKey);
+
+        // Show module view
+        showView('module');
+
+        // Scroll to top
+        window.scrollTo(0, 0);
+
+    } catch (error) {
+        document.getElementById('module-content').innerHTML = `
+            <div class="note">
+                <p>Could not load module content. Please make sure the block <code>md-${moduleKey}</code> exists.</p>
+                <p>Error: ${error.message}</p>
+            </div>
+        `;
+        showView('module');
+    }
+}
+
+// Process custom markdown blocks into styled HTML
+function processCustomBlocks() {
+    const content = document.getElementById('module-content');
+
+    // Convert blockquotes with special prefixes into styled boxes
+    content.querySelectorAll('blockquote').forEach(bq => {
+        const text = bq.innerHTML;
+
+        if (text.includes('[!TIP]') || text.includes('<strong>Tip:</strong>') || text.includes('<strong>Mẹo:</strong>')) {
+            bq.className = 'tip';
+            bq.innerHTML = text
+                .replace(/<p>\[!TIP\]<\/p>/g, '')
+                .replace(/\[!TIP\]/g, '')
+                .replace(/<strong>Tip:<\/strong>/g, '')
+                .replace(/<strong>Mẹo:<\/strong>/g, '')
+                .trim();
+        } else if (text.includes('[!NOTE]') || text.includes('<strong>Note:</strong>') || text.includes('<strong>Ghi chú:</strong>')) {
+            bq.className = 'note';
+            bq.innerHTML = text
+                .replace(/<p>\[!NOTE\]<\/p>/g, '')
+                .replace(/\[!NOTE\]/g, '')
+                .replace(/<strong>Note:<\/strong>/g, '')
+                .replace(/<strong>Ghi chú:<\/strong>/g, '')
+                .trim();
+        } else if (text.includes('[!PROMPT]') || text.includes('<strong>PROMPT:</strong>') || text.includes('**PROMPT:**')) {
+            const promptInner = text
+                .replace(/<p>\[!PROMPT\]<\/p>/g, '')
+                .replace(/\[!PROMPT\]/g, '')
+                .replace(/<strong>PROMPT:<\/strong>/g, '')
+                .trim();
+            bq.insertAdjacentHTML('afterend', buildPromptCard(promptInner));
+            bq.remove();
+        }
+    });
+
+    // Style inline code blocks that look like prompts
+    content.querySelectorAll('pre code').forEach(code => {
+        if (code.textContent.trim().startsWith('PROMPT:')) {
+            const pre = code.parentElement;
+            const promptText = escapeHtml(code.textContent.replace('PROMPT:', '').trim());
+            pre.insertAdjacentHTML('afterend', buildPromptCard(`<p>${promptText}</p>`));
+            pre.remove();
+        }
+    });
+
+    // Enhance images: wrap in figure, add caption from alt text, make clickable
+    content.querySelectorAll('img').forEach(img => {
+        if (img.closest('figure')) return; // already processed
+        const figure = document.createElement('figure');
+        figure.className = 'content-figure';
+        img.classList.add('content-img');
+        img.setAttribute('loading', 'lazy');
+
+        // Insert figure before img, move img inside
+        img.parentNode.insertBefore(figure, img);
+        figure.appendChild(img);
+
+        // Add caption from alt text if present
+        if (img.alt && img.alt.trim()) {
+            const caption = document.createElement('figcaption');
+            caption.textContent = img.alt;
+            figure.appendChild(caption);
+        }
+
+        // Click to enlarge
+        img.addEventListener('click', () => openLightbox(img.src, img.alt));
+        img.title = 'Nhấn để phóng to';
+    });
+
+    // Attach copy handlers to all prompt cards (after DOM update)
+    attachCopyHandlers();
+
+    // Render [download-files] placeholder
+    content.querySelectorAll('p').forEach(p => {
+        if (p.textContent.trim() === '[download-files]') {
+            p.outerHTML = buildDownloadBlock();
+        }
+    });
+}
+
+// Build a prompt card HTML string with a copy button
+function buildPromptCard(innerHtml) {
+    // Extract plain text for clipboard (strip tags)
+    const tmp = document.createElement('div');
+    tmp.innerHTML = innerHtml;
+    // textContent drops <ol> numbering, so write the numbers back in
+    tmp.querySelectorAll('ol').forEach(ol => {
+        Array.from(ol.children).forEach((li, i) => li.prepend(`${ol.start + i}. `));
+    });
+    const plainText = (tmp.textContent || tmp.innerText || '').trim();
+
+    return `<div class="prompt-card">
+        <div class="prompt-card-header">
+            <span class="prompt-label">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2 4a2 2 0 0 1 2-2h5.586A2 2 0 0 1 11 2.586L13.414 5A2 2 0 0 1 14 6.414V12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M6 9h4M6 12h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                Prompt
+            </span>
+            <button class="copy-btn" data-copy="${escapeAttr(plainText)}" aria-label="Sao chép prompt">
+                <svg class="icon-copy" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <svg class="icon-check" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="copy-label">Sao chép</span>
+            </button>
+        </div>
+        <div class="prompt-body">${innerHtml}</div>
+    </div>`;
+}
+
+// Build the demo file download block
+function buildDownloadBlock() {
+    const appIcons = {
+        excel:      { color: '#107c10', label: 'Excel', path: 'M3 3h10v10H3zM8 3v10M3 8h10' },
+        word:       { color: '#2b579a', label: 'Word',  path: 'M3 3h10v10H3zM5 6l2 6 2-6 2 6' },
+        powerpoint: { color: '#d24726', label: 'PowerPoint', path: 'M3 3h10v10H3zM6 6h3a1.5 1.5 0 0 1 0 3H6V6z' },
+    };
+
+    const items = demoFiles.map(f => {
+        const icon = appIcons[f.icon] || appIcons.word;
+        const isPlaceholder = f.url === '#';
+        return `
+        <a href="${escapeAttr(f.url)}"
+           class="download-item${isPlaceholder ? ' download-item--placeholder' : ''}"
+           ${!isPlaceholder ? 'target="_blank" rel="noopener noreferrer"' : ''}
+           aria-label="Tải ${escapeAttr(f.name)}${isPlaceholder ? ' (chưa có link)' : ''}">
+            <span class="download-icon" style="background:${icon.color}">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" fill="white" fill-opacity="0.2"/>
+                    <path d="${icon.path}" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="download-info">
+                <span class="download-name">${escapeHtml(f.name)}</span>
+                <span class="download-desc">${escapeHtml(f.desc)}</span>
+            </span>
+            <span class="download-arrow" aria-hidden="true">
+                ${isPlaceholder
+                    ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M4 9l4 4 4-4" stroke="#aaa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+                    : `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+                }
+            </span>
+        </a>`;
+    }).join('');
+
+    return `<div class="download-block">
+        <div class="download-block-header">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2 12h12M8 3v7M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>File demo cho buổi học</span>
+        </div>
+        <p class="download-block-hint">Tải về và lưu vào <strong>OneDrive</strong> trước khi bắt đầu Lab.</p>
+        <div class="download-list">${items}</div>
+    </div>`;
+}
+
+// Attach click handlers to copy buttons
+function attachCopyHandlers() {
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+        // Remove existing listener by cloning
+        const fresh = btn.cloneNode(true);
+        btn.parentNode.replaceChild(fresh, btn);
+
+        fresh.addEventListener('click', async () => {
+            const text = fresh.dataset.copy;
+            try {
+                await navigator.clipboard.writeText(text);
+                fresh.classList.add('copied');
+                fresh.querySelector('.copy-label').textContent = 'Đã sao chép!';
+                setTimeout(() => {
+                    fresh.classList.remove('copied');
+                    fresh.querySelector('.copy-label').textContent = 'Sao chép';
+                }, 2000);
+            } catch {
+                // Fallback for older browsers
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                fresh.classList.add('copied');
+                fresh.querySelector('.copy-label').textContent = 'Đã sao chép!';
+                setTimeout(() => {
+                    fresh.classList.remove('copied');
+                    fresh.querySelector('.copy-label').textContent = 'Sao chép';
+                }, 2000);
+            }
+        });
+    });
+}
+
+// Lightbox
+function openLightbox(src, alt) {
+    const existing = document.getElementById('lightbox-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'lightbox-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', alt || 'Hình ảnh phóng to');
+    overlay.innerHTML = `
+        <div class="lightbox-inner">
+            <button class="lightbox-close" aria-label="Đóng">&times;</button>
+            <img src="${escapeAttr(src)}" alt="${escapeAttr(alt || '')}" class="lightbox-img" />
+            ${alt ? `<p class="lightbox-caption">${escapeHtml(alt)}</p>` : ''}
+        </div>
+    `;
+    document.body.appendChild(overlay);
+
+    // Close handlers
+    overlay.addEventListener('click', e => {
+        if (e.target === overlay) closeLightbox();
+    });
+    overlay.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', handleLightboxKey);
+
+    // Animate in
+    requestAnimationFrame(() => overlay.classList.add('open'));
+}
+
+function closeLightbox() {
+    const overlay = document.getElementById('lightbox-overlay');
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
+    document.removeEventListener('keydown', handleLightboxKey);
+}
+
+function handleLightboxKey(e) {
+    if (e.key === 'Escape') closeLightbox();
+}
+
+// Utility: escape HTML for text nodes
+function escapeHtml(str) {
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+// Utility: escape for HTML attribute values
+function escapeAttr(str) {
+    return str.replace(/"/g, '&quot;').replace(/\n/g, '&#10;');
+}
+
+// Update the sidebar navigation
+function updateSidebar(activeKey) {
+    const nav = document.getElementById('module-nav');
+    let html = '';
+
+    for (const [key, mod] of Object.entries(modules)) {
+        const activeClass = key === activeKey ? 'active' : '';
+        html += `<a href="#" class="${activeClass}" onclick="loadModule('${key}')">${mod.title}</a>`;
+    }
+
+    nav.innerHTML = html;
+}
+
+// Show a specific view
+function showView(viewName) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+
+    if (viewName === 'home') {
+        document.getElementById('home-view').classList.add('active');
+    } else if (viewName === 'module') {
+        document.getElementById('module-view').classList.add('active');
+    }
+
+    // Update nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.view === viewName || (viewName === 'module' && link.dataset.view === 'agenda')) {
+            // Keep agenda highlighted when in module view
+        }
+        if (link.dataset.view === 'home' && viewName === 'home') {
+            link.classList.add('active');
+        }
+    });
+}
+
+// Go back to home
+function showHome() {
+    showView('home');
+    currentModule = null;
+}
+
+// Handle navigation clicks
+document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const view = link.dataset.view;
+        if (view === 'home' || view === 'agenda') {
+            showHome();
+        }
+    });
+});
+
+// Links with href="#" run their onclick handler; keep them from changing the hash,
+// which would fire hashchange and send the reader back to the agenda
+document.addEventListener('click', e => {
+    if (e.target.closest('a[href="#"]')) e.preventDefault();
+});
+
+// Handle browser back/forward
+window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash && modules[hash]) {
+        loadModule(hash);
+    } else {
+        showHome();
+    }
+});
+
+// Check initial hash
+if (window.location.hash) {
+    const hash = window.location.hash.replace('#', '');
+    if (modules[hash]) {
+        loadModule(hash);
+    }
+}
+    </script>
+</body>
+</html>

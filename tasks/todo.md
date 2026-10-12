@@ -9,7 +9,7 @@ Chi tiết từng task: xem `tasks/plan.md`.
 - [ ] Checkpoint A: mọi lệnh check/test/build/e2e pass, người dùng xem lại
 
 ## Giai đoạn 2: Hands-on Lab
-- [ ] T4: Gộp Hands-on Lab thành một file, giữ nguyên chức năng, thêm metadata (M)
+- [x] T4: Gộp Hands-on Lab thành một file, giữ nguyên chức năng, thêm metadata (M). `marked` ghim 15.0.12 (bản CDN đang phục vụ); thêm handler chặn link `href="#"` đổi hash
 - [ ] T5: Breadcrumb và phông Be Vietnam Pro cho lab (S)
 - [ ] Checkpoint B: Success Criteria 1 và 6, người dùng xem lại
 
