@@ -1,0 +1,10 @@
+# Response headers for Cloudflare Workers static assets (not served as a file)
+
+# Every page: basic hardening that changes nothing visible
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Astro's built JS/CSS has a content hash in its name, so a file never changes: cache it for a year
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
