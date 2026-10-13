@@ -5,8 +5,8 @@
     "main": "cloudflare/worker.js",
     "assets": {
         "directory": "./dist",
-        "binding": "ASSETS",
-        // Keep /scenarios/<slug>.html as the public URL (the default 307-redirects it to /scenarios/<slug>)
-        "html_handling": "none"
+        "binding": "ASSETS"
+        // html_handling is the default "auto-trailing-slash": /scenarios/<slug> serves <slug>.html,
+        // and /scenarios/<slug>.html redirects to /scenarios/<slug>
     }
 }

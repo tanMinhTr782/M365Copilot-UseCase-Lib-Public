@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const LAB_URL = '/scenarios/mkg-copilot-overview-workshop.html';
+const LAB_URL = '/scenarios/mkg-copilot-overview-workshop';
 const LAB_FILE = pathToFileURL(path.resolve('public/scenarios/mkg-copilot-overview-workshop.html')).href;
 const DOWNLOAD_SECTION = 'cach-tai-file-word-excel-ve-may';
 

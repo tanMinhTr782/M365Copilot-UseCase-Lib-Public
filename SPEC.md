@@ -33,7 +33,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 
 1. **Mỗi kịch bản là đúng 1 file HTML độc lập** tại `public/scenarios/<slug>.html`. CSS, JS và nội dung nằm hết trong file đó. Nội dung lab viết bằng Markdown được chuyển sẵn sang HTML lúc gộp file (bằng `marked`), đặt trong các `<section id="md-<khóa module>">` của khối ẩn `#module-sources`. JavaScript chỉ chép phần đang mở vào vùng nội dung. Vì vậy trang không cần `fetch()` file khác, không tải script nào từ CDN, mở được trực tiếp từ ổ đĩa và vẫn đọc được khi tắt JavaScript (khối `#module-sources` hiện ra nhờ `<noscript>`). Astro chép nguyên file sang `dist/scenarios/<slug>.html`, không sửa gì. Ảnh trong lab nhúng base64 ngay trong file; nếu sau này cần ảnh lớn hoặc đặt trong `public/assets/img/` (phục vụ tại `/assets/img/`).
 2. **Trang thư viện được dựng sẵn thành HTML tĩnh lúc build.** Astro đọc metadata của mọi kịch bản, kiểm tra hợp lệ, rồi sinh `/index.html` có sẵn danh sách. JavaScript trên trình duyệt chỉ thêm tìm kiếm.
-3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên **Cloudflare Workers (static assets)**, Worker `m365copilot-usecase-lib`, cấu hình ở `wrangler.jsonc`. `html_handling: "none"` để URL kịch bản giữ dạng `/scenarios/<slug>.html`; `cloudflare/worker.js` chỉ chạy khi không có file khớp, để trả `/index.html` cho `/`.
+3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên **Cloudflare Workers (static assets)**, Worker `m365copilot-usecase-lib`, cấu hình ở `wrangler.jsonc`. URL kịch bản không có đuôi: `/scenarios/<slug>` (mặc định `html_handling: "auto-trailing-slash"` của Cloudflare; link cũ `/scenarios/<slug>.html` tự chuyển hướng 307 sang URL không đuôi). `cloudflare/worker.js` chỉ chạy khi không có file khớp, để chuyển link ngắn: `/copilot-overview` → Minh Khang workshop, `/copilot-basic` → Hands-on Lab (302, giữ `#phần`).
 4. Giao diện theo bản thiết kế đã duyệt. Phông chữ chuyển sang **Be Vietnam Pro**, thay cho Inter, trên toàn bộ site (cả trang thư viện lẫn trang kịch bản).
 
 ## Tech Stack
@@ -69,7 +69,7 @@ Deploy: npm run build && npx wrangler@4 deploy   (đưa dist/ lên Worker m365co
 
 Trình duyệt mở /
   └─ HTML đã có sẵn danh sách; JavaScript thêm tìm kiếm
-       └─ bấm một kịch bản → /scenarios/<slug>.html
+       └─ bấm một kịch bản → /scenarios/<slug>
 ```
 
 ### Metadata của một kịch bản
@@ -140,7 +140,7 @@ interface Scenario {
 - **Trạng thái rỗng:** "Không tìm thấy kịch bản phù hợp" kèm gợi ý.
 - **Khi tắt JavaScript:** danh sách vẫn hiện đầy đủ, link vẫn mở được; ô tìm kiếm ẩn đi.
 
-### 2. Kịch bản Hands-on Lab (`/scenarios/m365-copilot-hands-on-lab.html`)
+### 2. Kịch bản Hands-on Lab (`/scenarios/m365-copilot-hands-on-lab`)
 
 - **Gộp thành một file:** lấy `index.html`, `css/style.css`, `js/app.js` và 9 file `labs/*/index.md` từ `../copilot-lab`, gộp vào `public/scenarios/m365-copilot-hands-on-lab.html`:
   - CSS vào `<style>`, JS vào `<script>`.
@@ -175,7 +175,7 @@ Workflow `.github/workflows/ci.yml`:
 copilot-usecase-library/
 ├── .github/workflows/ci.yml        → Test và build cho mỗi push/PR vào main
 ├── wrangler.jsonc                  → Cấu hình Cloudflare Worker (static assets từ dist/)
-├── cloudflare/worker.js            → Trả /index.html cho /
+├── cloudflare/worker.js            → Link ngắn /copilot-overview, /copilot-basic
 ├── public/
 │   └── scenarios/
 │       └── m365-copilot-hands-on-lab.html → Kịch bản Hands-on Lab, một file duy nhất (metadata, CSS, JS, nội dung)

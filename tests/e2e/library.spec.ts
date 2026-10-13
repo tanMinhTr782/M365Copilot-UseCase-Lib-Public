@@ -25,7 +25,7 @@ test.describe('library page', () => {
         await expect(page.getByText('Hướng dẫn từng bước để dùng Copilot trong công việc hằng ngày.').first()).toBeVisible();
 
         const row = page.getByRole('link', { name: new RegExp(LAB_TITLE) });
-        await expect(row).toHaveAttribute('href', '/scenarios/m365-copilot-hands-on-lab.html');
+        await expect(row).toHaveAttribute('href', '/scenarios/m365-copilot-hands-on-lab');
         await expect(row.locator('h2')).toHaveText(LAB_TITLE);
         await expect(row).toContainText('Khám phá và áp dụng Copilot vào công việc hằng ngày trên Outlook, Teams, Office và AI Agent.');
         await expect(row.locator('.scenario-info')).toHaveText(`2 giờ 40 phút · 19 bài tập · ${ALL_APPS.join(', ')}`);
@@ -37,7 +37,7 @@ test.describe('library page', () => {
         await page.goto('/');
         await expect(page.locator('[data-scenario-row] h2')).toHaveText([MKG_TITLE, LAB_TITLE]);
         const row = page.getByRole('link', { name: new RegExp(MKG_TITLE) });
-        await expect(row).toHaveAttribute('href', '/scenarios/mkg-copilot-overview-workshop.html');
+        await expect(row).toHaveAttribute('href', '/scenarios/mkg-copilot-overview-workshop');
         await expect(row.locator('.scenario-info')).toHaveText(`2 giờ 14 phút · 20 bài tập · ${ALL_APPS.join(', ')}`);
     });
 
@@ -49,7 +49,7 @@ test.describe('library page', () => {
     test('opens the scenario from its row', async ({ page }) => {
         await page.goto('/');
         await page.getByRole('link', { name: new RegExp(LAB_TITLE) }).click();
-        await expect(page).toHaveURL(/\/scenarios\/m365-copilot-hands-on-lab\.html$/);
+        await expect(page).toHaveURL(/\/scenarios\/m365-copilot-hands-on-lab$/);
         await expect(page.locator('#home-view')).toBeVisible();
     });
 

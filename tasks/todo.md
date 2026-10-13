@@ -24,5 +24,6 @@ Chi tiết từng task: xem `tasks/plan.md`.
 - [x] Repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public); đã deploy thử lên Cloudflare Workers (`m365copilot-usecase-lib`), 40/40 e2e pass trên URL thật (`BASE_URL=... npx playwright test`)
 - [x] Nội dung hai lab chuyển sẵn từ Markdown sang HTML lúc gộp file: bỏ `marked` trên CDN, đọc được khi tắt JavaScript. HTML từng phần khớp 19/19 với bản render bằng `marked` trên trình duyệt trước đó
 - [x] T10: Mở PR (#2, đã merge vào `main`)
+- [x] URL kịch bản bỏ đuôi `.html` (link cũ tự chuyển hướng); link ngắn `/copilot-overview`, `/copilot-basic` trong `cloudflare/worker.js`, kiểm tra bằng `wrangler dev`
 - [ ] Checkpoint D: đạt cả 10 Success Criteria
 

@@ -101,7 +101,7 @@ export function parseScenario(slug: string, html: string): ParseResult {
         ok: true,
         scenario: {
             slug,
-            url: `/scenarios/${slug}.html`,
+            url: `/scenarios/${slug}`,
             title: fields.title,
             description: fields.description,
             apps: fields['scenario:apps'],

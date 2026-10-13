@@ -17,7 +17,7 @@ import type { Scenario } from '../../src/lib/scenario-schema';
 function scenario(slug: string, title: string, order: number | null = null, hidden = false): Scenario {
     return {
         slug,
-        url: `/scenarios/${slug}.html`,
+        url: `/scenarios/${slug}`,
         title,
         description: 'Mô tả',
         apps: ['outlook'],
