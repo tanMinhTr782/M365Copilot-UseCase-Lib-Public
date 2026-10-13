@@ -8,5 +8,7 @@
         "binding": "ASSETS"
         // html_handling is the default "auto-trailing-slash": /scenarios/<slug> serves <slug>.html,
         // and /scenarios/<slug>.html redirects to /scenarios/<slug>
-    }
+    },
+    // Workers Builds runs `wrangler preview` for non-main branches, which requires this block (empty is fine)
+    "previews": {}
 }
