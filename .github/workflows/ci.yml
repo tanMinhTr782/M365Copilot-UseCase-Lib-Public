@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    name: Test and Build
+    steps:
+      - uses: actions/checkout@v5
+
+      # Node 24 ships npm 11 (npm 10 fails to install this dependency tree)
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      # Playwright builds again and runs the suite against `astro preview` of that build
+      - run: npm run test:e2e

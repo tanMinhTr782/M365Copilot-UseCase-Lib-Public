@@ -46,7 +46,7 @@ describe('parseScenario', () => {
             ok: true,
             scenario: {
                 slug: 'm365-copilot-hands-on-lab',
-                url: '/scenarios/m365-copilot-hands-on-lab.html',
+                url: '/scenarios/m365-copilot-hands-on-lab',
                 title: 'Microsoft 365 Copilot - Hands-on Lab',
                 description: 'Khám phá và áp dụng Copilot vào công việc hằng ngày trên Outlook, Teams, Office và AI Agent.',
                 apps: ['outlook', 'teams', 'word', 'powerpoint', 'excel', 'copilot-chat', 'agents'],

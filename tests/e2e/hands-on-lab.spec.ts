@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const LAB_URL = '/scenarios/m365-copilot-hands-on-lab.html';
+const LAB_URL = '/scenarios/m365-copilot-hands-on-lab';
 const LAB_FILE = pathToFileURL(path.resolve('public/scenarios/m365-copilot-hands-on-lab.html')).href;
 
 const PARTS = [
