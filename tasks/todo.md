@@ -25,5 +25,6 @@ Chi tiết từng task: xem `tasks/plan.md`.
 - [x] Nội dung hai lab chuyển sẵn từ Markdown sang HTML lúc gộp file: bỏ `marked` trên CDN, đọc được khi tắt JavaScript. HTML từng phần khớp 19/19 với bản render bằng `marked` trên trình duyệt trước đó
 - [x] T10: Mở PR (#2, đã merge vào `main`)
 - [x] URL kịch bản bỏ đuôi `.html` (link cũ tự chuyển hướng); link ngắn `/copilot-overview`, `/copilot-basic` trong `cloudflare/worker.js`, kiểm tra bằng `wrangler dev`
+- [x] Xem trước link khi chia sẻ (thẻ `og:*` + `public/og-image.jpg`) cho trang chủ và hai lab; `public/_headers`: cache 1 năm cho `/_astro/*`, `nosniff`, `Referrer-Policy`. Kiểm tra bằng `wrangler dev`
 - [ ] Checkpoint D: đạt cả 10 Success Criteria
 

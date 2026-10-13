@@ -177,6 +177,8 @@ copilot-usecase-library/
 ├── wrangler.jsonc                  → Cấu hình Cloudflare Worker (static assets từ dist/)
 ├── cloudflare/worker.js            → Link ngắn /copilot-overview, /copilot-basic
 ├── public/
+│   ├── _headers                    → Header của Cloudflare: cache 1 năm cho /_astro/*, nosniff, Referrer-Policy
+│   ├── og-image.jpg                → Ảnh xem trước khi chia sẻ link (1200×630), dùng chung cho mọi trang
 │   └── scenarios/
 │       └── m365-copilot-hands-on-lab.html → Kịch bản Hands-on Lab, một file duy nhất (metadata, CSS, JS, nội dung)
 ├── src/
