@@ -26,5 +26,6 @@ Chi tiết từng task: xem `tasks/plan.md`.
 - [x] T10: Mở PR (#2, đã merge vào `main`)
 - [x] URL kịch bản bỏ đuôi `.html` (link cũ tự chuyển hướng); link ngắn `/copilot-overview`, `/copilot-basic` trong `cloudflare/worker.js`, kiểm tra bằng `wrangler dev`
 - [x] Xem trước link khi chia sẻ (thẻ `og:*` + `public/og-image.jpg`) cho trang chủ và hai lab; `public/_headers`: cache 1 năm cho `/_astro/*`, `nosniff`, `Referrer-Policy`. Kiểm tra bằng `wrangler dev`
+- [x] Trang 404 (`src/pages/404.astro`, `not_found_handling: "404-page"`): mã 404, nút về thư viện, danh sách kịch bản, `noindex`. Kiểm tra bằng `wrangler dev`: link ngắn và chuyển hướng `.html` vẫn chạy
 - [ ] Checkpoint D: đạt cả 10 Success Criteria
 

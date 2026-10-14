@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import ScenarioRow from '../components/ScenarioRow.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { listedScenarios } from '../lib/catalog';
+
+// Served by Cloudflare (not_found_handling: "404-page") for any address with no matching file
+const scenarios = listedScenarios((await getCollection('scenarios')).map(entry => entry.data));
+---
+<BaseLayout title="Không tìm thấy trang - Thư viện Copilot" description="Trang bạn mở không tồn tại." noindex>
+    <main class="library">
+        <div class="library-intro">
+            <h1>Không tìm thấy trang</h1>
+            <p>Đường link có thể bị gõ sai, hoặc trang đã được chuyển đi. Bạn có thể quay về thư viện hoặc mở một kịch bản bên dưới.</p>
+        </div>
+        <a class="button-link" href="/">Về thư viện</a>
+        {scenarios.length > 0 && (
+            <ul class="scenario-list">
+                {scenarios.map(scenario => <ScenarioRow scenario={scenario} />)}
+            </ul>
+        )}
+    </main>
+</BaseLayout>
