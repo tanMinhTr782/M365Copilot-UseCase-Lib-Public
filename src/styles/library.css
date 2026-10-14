@@ -248,6 +248,25 @@ a:hover {
     color: var(--ink);
 }
 
+/* === Button-style link (404 page) === */
+.button-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 var(--sp-5);
+    border-radius: var(--radius);
+    background: var(--blue);
+    color: var(--white);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button-link:hover {
+    background: var(--blue-strong);
+    color: var(--white);
+}
+
 /* === Phones === */
 @media (max-width: 480px) {
     .site-header-inner,

@@ -5,9 +5,11 @@
     "main": "cloudflare/worker.js",
     "assets": {
         "directory": "./dist",
-        "binding": "ASSETS"
+        "binding": "ASSETS",
         // html_handling is the default "auto-trailing-slash": /scenarios/<slug> serves <slug>.html,
         // and /scenarios/<slug>.html redirects to /scenarios/<slug>
+        // Unknown addresses get dist/404.html (built from src/pages/404.astro) with a 404 status
+        "not_found_handling": "404-page"
     },
     // Workers Builds runs `wrangler preview` for non-main branches, which requires this block (empty is fine)
     "previews": {}

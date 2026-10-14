@@ -33,7 +33,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 
 1. **Mỗi kịch bản là đúng 1 file HTML độc lập** tại `public/scenarios/<slug>.html`. CSS, JS và nội dung nằm hết trong file đó. Nội dung lab viết bằng Markdown được chuyển sẵn sang HTML lúc gộp file (bằng `marked`), đặt trong các `<section id="md-<khóa module>">` của khối ẩn `#module-sources`. JavaScript chỉ chép phần đang mở vào vùng nội dung. Vì vậy trang không cần `fetch()` file khác, không tải script nào từ CDN, mở được trực tiếp từ ổ đĩa và vẫn đọc được khi tắt JavaScript (khối `#module-sources` hiện ra nhờ `<noscript>`). Astro chép nguyên file sang `dist/scenarios/<slug>.html`, không sửa gì. Ảnh trong lab nhúng base64 ngay trong file; nếu sau này cần ảnh lớn hoặc đặt trong `public/assets/img/` (phục vụ tại `/assets/img/`).
 2. **Trang thư viện được dựng sẵn thành HTML tĩnh lúc build.** Astro đọc metadata của mọi kịch bản, kiểm tra hợp lệ, rồi sinh `/index.html` có sẵn danh sách. JavaScript trên trình duyệt chỉ thêm tìm kiếm.
-3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên **Cloudflare Workers (static assets)**, Worker `m365copilot-usecase-lib`, cấu hình ở `wrangler.jsonc`. URL kịch bản không có đuôi: `/scenarios/<slug>` (mặc định `html_handling: "auto-trailing-slash"` của Cloudflare; link cũ `/scenarios/<slug>.html` tự chuyển hướng 307 sang URL không đuôi). `cloudflare/worker.js` chỉ chạy khi không có file khớp, để chuyển link ngắn: `/copilot-overview` → Minh Khang workshop, `/copilot-basic` → Hands-on Lab (302, giữ `#phần`).
+3. **Kết quả build là site tĩnh trong `dist/`**, deploy lên **Cloudflare Workers (static assets)**, Worker `m365copilot-usecase-lib`, cấu hình ở `wrangler.jsonc`. URL kịch bản không có đuôi: `/scenarios/<slug>` (mặc định `html_handling: "auto-trailing-slash"` của Cloudflare; link cũ `/scenarios/<slug>.html` tự chuyển hướng 307 sang URL không đuôi). `cloudflare/worker.js` chỉ chạy khi không có file khớp, để chuyển link ngắn: `/copilot-overview` → Minh Khang workshop, `/copilot-basic` → Hands-on Lab (302, giữ `#phần`). Địa chỉ không tồn tại nhận trang `404.html` (dựng từ `src/pages/404.astro`) với mã 404, nhờ `not_found_handling: "404-page"`.
 4. Giao diện theo bản thiết kế đã duyệt. Phông chữ chuyển sang **Be Vietnam Pro**, thay cho Inter, trên toàn bộ site (cả trang thư viện lẫn trang kịch bản).
 
 ## Tech Stack
@@ -191,6 +191,7 @@ copilot-usecase-library/
 │   ├── components/                 → SiteHeader, SearchBox, ScenarioRow, EmptyState (.astro)
 │   ├── layouts/BaseLayout.astro    → <head>, phông chữ, header, footer
 │   ├── pages/index.astro           → Trang thư viện
+│   ├── pages/404.astro             → Trang "Không tìm thấy trang": nút về thư viện, danh sách kịch bản, noindex
 │   ├── scripts/library.ts          → Tìm kiếm trên trình duyệt
 │   └── styles/
 │       ├── tokens.css              → Biến màu, khoảng cách, bo góc (lấy theo bảng màu của copilot-lab)
