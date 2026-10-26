@@ -9,7 +9,10 @@
         // html_handling is the default "auto-trailing-slash": /scenarios/<slug> serves <slug>.html,
         // and /scenarios/<slug>.html redirects to /scenarios/<slug>
         // Unknown addresses get dist/404.html (built from src/pages/404.astro) with a 404 status
-        "not_found_handling": "404-page"
+        "not_found_handling": "404-page",
+        // Short links (cloudflare/worker.js) must reach the Worker before the 404 page does:
+        // otherwise a browser opening /copilot-basic gets 404.html (curl, which is not a navigation, still got the redirect)
+        "run_worker_first": ["/copilot-*"]
     },
     // Workers Builds runs `wrangler preview` for non-main branches, which requires this block (empty is fine)
     "previews": {}
