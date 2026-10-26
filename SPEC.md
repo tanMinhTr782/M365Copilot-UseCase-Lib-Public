@@ -1,6 +1,6 @@
 # Spec: Thư viện kịch bản Copilot (phiên bản end-user)
 
-> Trạng thái: **Đã duyệt** (2026-10-12). Bản trước duyệt 2026-10-11; bản này đổi stack sang Astro + TypeScript. 2026-10-12: hosting chuyển thử sang Cloudflare Workers. 2026-10-13: thử Azure Static Web Apps rồi hủy, quay lại **Cloudflare Workers (static assets)**.
+> Trạng thái: **Đã duyệt** (2026-10-12). Bản trước duyệt 2026-10-11; bản này đổi stack sang Astro + TypeScript. 2026-10-12: hosting chuyển thử sang Cloudflare Workers. 2026-10-13: thử Azure Static Web Apps rồi hủy, quay lại **Cloudflare Workers (static assets)**. 2026-10-26: deploy tự động bằng Cloudflare Workers Builds.
 > Thư mục dự án: `D:\OdiaD\Hope\copilot-usecase-library` (dự án riêng, tách khỏi `copilot-lab`)
 > Thiết kế tham chiếu: https://claude.ai/artifact/BH8xwKQZYBUStHFQVbhNPT (trang "End-user")
 
@@ -45,7 +45,7 @@ Xây **thư viện kịch bản demo Copilot** cho người dùng cuối, dướ
 - Node.js 22 LTS trở lên (máy local đang có v24), khai báo trong `engines` của `package.json`.
 - `marked` 15.0.12 chỉ dùng lúc gộp file để chuyển Markdown sang HTML; trang kịch bản không tải `marked` (site cũ tải bản mới nhất từ CDN, không ghim).
 - Phông Be Vietnam Pro tải từ Google Fonts.
-- Hosting: **Cloudflare Workers (static assets)**. Deploy bằng `npm run build` rồi `npx wrangler@4 deploy` (đưa `dist/` lên). GitHub Actions chỉ chạy test và build, không deploy.
+- Hosting: **Cloudflare Workers (static assets)**. Deploy tự động bằng **Cloudflare Workers Builds** (repo GitHub đã nối với Worker trên dashboard Cloudflare): push lên `main` thì Cloudflare chạy `npm ci`, `npm run build` rồi deploy lên site thật; push lên nhánh khác thì chạy `npx wrangler preview`, tạo link xem trước riêng cho nhánh (`https://<nhánh>-m365copilot-usecase-lib.tan-tranminh0708.workers.dev`). Lệnh này cần khối `"previews": {}` trong `wrangler.jsonc`. GitHub Actions chỉ chạy test và build, không deploy. Deploy tay (`npm run build && npx wrangler@4 deploy`) chỉ dùng khi cần gấp.
 - **Danh sách dependency đã duyệt:** `astro`, `typescript`, `@astrojs/check`, `vitest`, `@playwright/test`, `@axe-core/playwright`, `@types/node` (duyệt thêm 2026-10-12, chỉ là định nghĩa kiểu). Thêm gói khác phải hỏi trước.
 - **Chọn phiên bản:** bản mới nhất đã phát hành ít nhất 2 tuần, ghim chính xác. `typescript` dùng 6.x vì `@astrojs/check` chưa hỗ trợ 7.x. Cài bằng npm 11 trở lên (npm 10.x gặp lỗi `edgesOut` với cây dependency này). `.npmrc` của dự án ép registry dùng `https`.
 
@@ -65,7 +65,10 @@ push lên main
        └─ npm run test:e2e          (Playwright chạy trên bản build)
 
 Pull request vào main: chạy các bước trên.
-Deploy: npm run build && npx wrangler@4 deploy   (đưa dist/ lên Worker m365copilot-usecase-lib)
+
+Song song, Cloudflare Workers Builds (không chờ GitHub Actions):
+  ├─ push lên main      → npm ci → npm run build → deploy lên onelabdwp.info.vn
+  └─ push lên nhánh khác → npm ci → npm run build → npx wrangler preview (link xem trước của nhánh)
 
 Trình duyệt mở /
   └─ HTML đã có sẵn danh sách; JavaScript thêm tìm kiếm
@@ -167,7 +170,7 @@ npm run test:e2e         # = playwright test (tự build và chạy preview)
 
 Workflow `.github/workflows/ci.yml`:
 - Push lên `main` và pull request vào `main`: `actions/setup-node` → `npm ci` → `npm test` → `npm run build` → cài trình duyệt Playwright → `npm run test:e2e`.
-- Workflow không deploy và không cần secret nào.
+- Workflow không deploy và không cần secret nào. Deploy do Cloudflare Workers Builds lo (xem Tech Stack).
 
 ## Project Structure
 
@@ -258,7 +261,7 @@ Quy tắc:
 | E2E | Playwright | Thư viện: tìm kiếm, trạng thái rỗng, không cuộn ngang ở 375px, vùng bấm ≥ 44px, tắt JS vẫn thấy danh sách. Kịch bản: 9 phần mở được, nút sao chép prompt, breadcrumb về `/`. Không có lỗi console |
 | Accessibility | @axe-core/playwright | Không có vi phạm mức `serious` hoặc `critical` trên `/` và trang kịch bản |
 | Thủ công | Trình duyệt | So sánh trang lab cũ và mới cạnh nhau; đối chiếu trang thư viện với bản thiết kế |
-| CI | GitHub Actions | Test, build hoặc E2E fail thì không deploy |
+| CI | GitHub Actions + Workers Builds | Build fail (`astro check`, schema metadata) thì Workers Builds không deploy. Unit test và E2E chỉ chạy trên GitHub Actions, **không chặn deploy**: phải chờ check "Test and Build" của PR pass rồi mới merge |
 
 Test đặt trong `tests/`, fixture trong `tests/fixtures/`. Không đặt mục tiêu % coverage, nhưng mọi nhánh kiểm tra hợp lệ metadata phải có test.
 
@@ -302,11 +305,11 @@ Test đặt trong `tests/`, fixture trong `tests/fixtures/`. Không đặt mục
 7. Ở độ rộng 375px, cả trang thư viện lẫn kịch bản không có thanh cuộn ngang. Mọi link và ô nhập có vùng bấm ≥ 44px.
 8. Trang thư viện không còn nút "Thêm kịch bản" hay link "Hướng dẫn đóng góp".
 9. `npm run check` không có lỗi; `npm run test:e2e` pass, và axe không báo vi phạm mức `serious` hoặc `critical`.
-10. Mở PR vào `main`: workflow chạy test, build, E2E và pass. Sau khi deploy, `npx playwright test` với `BASE_URL` trỏ tới site thật pass.
+10. Mở PR vào `main`: workflow chạy test, build, E2E và pass, Workers Builds tạo được link xem trước. Sau khi merge, Workers Builds deploy xong và `npx playwright test` với `BASE_URL` trỏ tới site thật pass.
 
 ## Quyết định đã chốt
 
-- **Repo và hosting:** repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (public) và Cloudflare Workers ở địa chỉ riêng. Site `copilot-lab` vẫn chạy song song, nên không cần chuyển hướng link cũ `/#lab-1`. 
+- **Repo và hosting:** repo GitHub `tanMinhTr782/M365Copilot-UseCase-Lib-Public` (private) và Cloudflare Workers ở địa chỉ riêng. Site `copilot-lab` vẫn chạy song song, nên không cần chuyển hướng link cũ `/#lab-1`. 
 - **Khởi tạo git:** commit đầu tiên (khung dự án, `SPEC.md`, `tasks/`) lên `main`; mọi việc sau làm trên nhánh `feat/library-v1`.
 - **Stack:** Astro + TypeScript, có dependency npm theo danh sách đã duyệt.
 - **Trang tổng quan của Hands-on Lab:** giai đoạn 1 chỉ chuyển nguyên trạng và thêm breadcrumb. Thiết kế lại theo artboard "Kịch bản" để sang giai đoạn 2.
