@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const LAB_TITLE = 'Microsoft 365 Copilot - Hands-on Lab';
 const MKG_TITLE = 'Copilot Overview Workshop - Minh Khang Group';
+const CSKH_TITLE = 'CSKH Email Router - Workflow trên Microsoft Copilot harness';
 const ALL_APPS = ['Outlook', 'Teams', 'Word', 'PowerPoint', 'Excel', 'Copilot Chat', 'Agents'];
 
 // Collect console errors and uncaught exceptions for the whole test
@@ -29,16 +30,23 @@ test.describe('library page', () => {
         await expect(row.locator('h2')).toHaveText(LAB_TITLE);
         await expect(row).toContainText('Khám phá và áp dụng Copilot vào công việc hằng ngày trên Outlook, Teams, Office và AI Agent.');
         await expect(row.locator('.scenario-info')).toHaveText(`2 giờ 40 phút · 19 bài tập · ${ALL_APPS.join(', ')}`);
-        await expect(page.locator('[data-result-count]')).toHaveText('2 kịch bản');
+        await expect(page.locator('[data-result-count]')).toHaveText('3 kịch bản');
         expect(errors).toEqual([]);
     });
 
-    test('lists the Minh Khang workshop before the Hands-on Lab, by title', async ({ page }) => {
+    test('lists scenarios by title', async ({ page }) => {
         await page.goto('/');
-        await expect(page.locator('[data-scenario-row] h2')).toHaveText([MKG_TITLE, LAB_TITLE]);
+        await expect(page.locator('[data-scenario-row] h2')).toHaveText([MKG_TITLE, CSKH_TITLE, LAB_TITLE]);
         const row = page.getByRole('link', { name: new RegExp(MKG_TITLE) });
         await expect(row).toHaveAttribute('href', '/scenarios/mkg-copilot-overview-workshop');
         await expect(row.locator('.scenario-info')).toHaveText(`2 giờ 14 phút · 20 bài tập · ${ALL_APPS.join(', ')}`);
+    });
+
+    test('a scenario without duration or exercise count shows only its apps', async ({ page }) => {
+        await page.goto('/');
+        const row = page.getByRole('link', { name: new RegExp(CSKH_TITLE) });
+        await expect(row).toHaveAttribute('href', '/scenarios/cskh-email-router-workflow');
+        await expect(row.locator('.scenario-info')).toHaveText('Outlook, Teams, Agents');
     });
 
     test('has no add-scenario button or contribution link', async ({ page }) => {
@@ -85,10 +93,12 @@ test.describe('search', () => {
         ['tom tat email', [MKG_TITLE, LAB_TITLE]],
         ['tóm tắt email', [MKG_TITLE, LAB_TITLE]],
         ['TOM TAT', [MKG_TITLE, LAB_TITLE]],
-        ['outlook', [MKG_TITLE, LAB_TITLE]],
+        ['outlook', [MKG_TITLE, CSKH_TITLE, LAB_TITLE]],
         ['bien ban cuoc hop', [LAB_TITLE]],
         ['minh khang', [MKG_TITLE]],
         ['MKG', [MKG_TITLE]],
+        ['cham soc khach hang', [CSKH_TITLE]],
+        ['copilot studio workflow', [CSKH_TITLE]],
     ];
     for (const [query, titles] of cases) {
         test(`"${query}" finds ${titles.length} scenario(s)`, async ({ page }) => {
@@ -109,7 +119,7 @@ test.describe('search', () => {
         await expect(page.getByRole('link', { name: new RegExp(LAB_TITLE) })).toBeHidden();
 
         await search.fill('');
-        await expect(page.locator('[data-result-count]')).toHaveText('2 kịch bản');
+        await expect(page.locator('[data-result-count]')).toHaveText('3 kịch bản');
         await expect(page.getByRole('link', { name: new RegExp(LAB_TITLE) })).toBeVisible();
         expect(errors).toEqual([]);
     });
@@ -140,7 +150,7 @@ test.describe('without JavaScript', () => {
 
     test('still lists every scenario and hides search', async ({ page }) => {
         await page.goto('/');
-        await expect(page.locator('[data-scenario-row] h2')).toHaveText([MKG_TITLE, LAB_TITLE]);
+        await expect(page.locator('[data-scenario-row] h2')).toHaveText([MKG_TITLE, CSKH_TITLE, LAB_TITLE]);
         await expect(page.getByRole('link', { name: new RegExp(LAB_TITLE) }).locator('.scenario-info')).toHaveText(`2 giờ 40 phút · 19 bài tập · ${ALL_APPS.join(', ')}`);
         await expect(page.getByLabel('Tìm kịch bản')).toBeHidden();
         await expect(page.locator('[data-empty-state]')).toBeHidden();
