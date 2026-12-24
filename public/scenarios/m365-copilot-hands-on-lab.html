@@ -1123,6 +1123,172 @@ a:hover {
         white-space: nowrap;
     }
 }
+
+/* === Print button (below the title of the open part) === */
+.print-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    margin-bottom: var(--sp-6);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue);
+    background: var(--surface);
+    border: 1px solid var(--blue-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.print-btn:hover {
+    background: var(--blue-tint);
+}
+
+.print-btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.print-btn:disabled {
+    color: var(--text-secondary);
+    cursor: progress;
+}
+
+/* === Print / save as PDF: only the open part, readable with background graphics off === */
+@page {
+    size: A4;
+    margin: 15mm;
+}
+
+@media print {
+    .site-header,
+    .breadcrumb,
+    .module-sidebar,
+    .site-footer,
+    .print-btn,
+    .copy-btn,
+    #lightbox-overlay {
+        display: none;
+    }
+
+    body,
+    .module-container {
+        display: block;
+        min-height: 0;
+        background: none;
+    }
+
+    .module-content {
+        max-width: none;
+        padding: 0;
+        font-size: 14px;
+    }
+
+    .module-content h1 {
+        font-size: 24px;
+    }
+
+    .module-content h2 {
+        font-size: 18px;
+        margin-top: var(--sp-8);
+    }
+
+    .module-content h3 {
+        font-size: 15px;
+        margin-top: var(--sp-6);
+    }
+
+    /* The bar is a background, which printing drops; without it the title looks indented */
+    .module-content h2::before {
+        display: none;
+    }
+
+    .module-content h1,
+    .module-content h2,
+    .module-content h3 {
+        break-after: avoid;
+    }
+
+    .module-content p,
+    .module-content li {
+        line-height: 1.6;
+        orphans: 3;
+        widows: 3;
+    }
+
+    /* A4 is narrower than 900px, so undo the phone layout of tables */
+    .module-content table {
+        display: table;
+        overflow: visible;
+        font-size: 12.5px;
+    }
+
+    .module-content table th,
+    .module-content table td {
+        padding: 8px 12px;
+    }
+
+    .module-content table th,
+    .module-content .prompt-card-header,
+    .module-content .prompt-label,
+    .download-block-header {
+        color: var(--ink);
+        background: var(--blue-tint);
+        border-bottom: 1px solid var(--border-strong);
+    }
+
+    .module-content .prompt-label {
+        border: none;
+    }
+
+    .module-content .prompt-body {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .module-content pre {
+        color: var(--ink);
+        background: var(--surface-alt);
+        border-color: var(--border-strong);
+        white-space: pre-wrap;
+    }
+
+    .module-content tr,
+    .module-content blockquote,
+    .module-content .prompt-card,
+    .module-content .content-figure,
+    .download-item {
+        break-inside: avoid;
+    }
+
+    .module-content .prompt-card,
+    .download-block,
+    .module-content .content-img {
+        box-shadow: none;
+    }
+
+    .module-content .content-figure {
+        margin: var(--sp-4) 0;
+    }
+
+    /* Two screenshots fit on a page; a tall one never runs past the edge */
+    .module-content .content-img {
+        width: auto;
+        max-height: 110mm;
+    }
+
+    .download-name {
+        white-space: normal;
+    }
+
+    /* White letters on a coloured square need the colour */
+    .download-icon {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2771,6 +2937,11 @@ const demoFiles = [
     { name: 'Thị trường ngành thủy sản (PowerPoint)', desc: 'Bài thuyết trình dùng cho Lab 2', icon: 'powerpoint', url: '#' },
 ];
 
+// Print button
+const PRINT_LABEL = 'In / Lưu PDF';
+const PRINT_WAIT_MS = 15000;
+const PAGE_TITLE = document.title;
+
 // Module definitions; each module's content is HTML in <section id="md-<key>"> (inside #module-sources)
 const modules = {
     'module-0': { title: 'Module 1 - Chào mừng và kiểm tra licence' },
@@ -2803,6 +2974,7 @@ async function loadModule(moduleKey) {
 
         // Process custom blocks (tips, notes, prompt cards)
         processCustomBlocks();
+        addPrintButton(document.getElementById('module-content'));
 
         // Update sidebar navigation
         updateSidebar(moduleKey);
@@ -3023,6 +3195,42 @@ function attachCopyHandlers() {
         });
     });
 }
+
+// Add the print button below the title of the open part
+function addPrintButton(content) {
+    const heading = content.querySelector('h1');
+    if (!heading) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'print-btn';
+    btn.textContent = PRINT_LABEL;
+    btn.addEventListener('click', () => printPart(content, btn, heading.textContent.trim()));
+    heading.after(btn);
+}
+
+// Print the open part once its images and fonts are ready; the browser's dialog also saves it as PDF
+async function printPart(content, btn, title) {
+    btn.disabled = true;
+    btn.textContent = 'Đang chuẩn bị...';
+
+    // Images further down load only when scrolled to, so ask for all of them now
+    const images = Array.from(content.querySelectorAll('img'));
+    images.forEach(img => { img.loading = 'eager'; });
+    const ready = Promise.all([document.fonts.ready, ...images.map(img => img.decode().catch(() => {}))]);
+    // A broken or very slow image must not block printing
+    await Promise.race([ready, new Promise(resolve => setTimeout(resolve, PRINT_WAIT_MS))]);
+
+    btn.disabled = false;
+    btn.textContent = PRINT_LABEL;
+    // The reader opened another part while waiting
+    if (!btn.isConnected) return;
+
+    // Browsers suggest the page title as the PDF file name
+    document.title = title;
+    window.print();
+}
+
+window.addEventListener('afterprint', () => { document.title = PAGE_TITLE; });
 
 // Lightbox
 function openLightbox(src, alt) {
