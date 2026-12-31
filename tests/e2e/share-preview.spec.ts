@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const SITE = 'https://onelabdwp.info.vn';
-const PAGES = ['/', '/scenarios/m365-copilot-hands-on-lab', '/scenarios/mkg-copilot-overview-workshop'];
+const PAGES = ['/', '/scenarios/m365-copilot-hands-on-lab', '/scenarios/mkg-copilot-overview-workshop', '/scenarios/cskh-email-router-workflow'];
 
 // Content of <meta property="..."> or <meta name="...">
 function meta(page: import('@playwright/test').Page, attribute: 'property' | 'name', key: string) {

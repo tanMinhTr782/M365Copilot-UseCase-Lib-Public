@@ -17,6 +17,7 @@ test('the not-found page leads back to the library and lists every scenario', as
     await page.goto(MISSING[0]);
     await expect(page.locator('[data-scenario-row] h2')).toHaveText([
         'Copilot Overview Workshop - Minh Khang Group',
+        'CSKH Email Router - Workflow trên Microsoft Copilot harness',
         'Microsoft 365 Copilot - Hands-on Lab',
     ]);
     await page.getByRole('link', { name: 'Về thư viện' }).click();

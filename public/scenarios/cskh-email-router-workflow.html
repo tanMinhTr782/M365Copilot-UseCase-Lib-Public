@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSKH Email Router - Workflow trên Microsoft Copilot harness</title>
+    <meta name="description" content="Dựng workflow Copilot Studio tự phân loại email CSKH, gọi agent soạn phản hồi, duyệt trên Teams rồi trả lời khách hoặc lưu bản nháp.">
+    <meta name="scenario:apps" content="outlook, teams, agents">
+    <meta name="scenario:keywords" content="Copilot Studio, workflow, Copilot harness, GitHub Copilot harness, chăm sóc khách hàng, CSKH, phân loại email, Classify, Human review, If/Else, tra soát giao dịch, xác nhận số dư, ngân hàng, SharePoint, Copilot Credits">
+    <!-- Link preview when the page is shared (Zalo, Teams, Facebook...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Thư viện Copilot">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:title" content="CSKH Email Router - Workflow trên Microsoft Copilot harness">
+    <meta property="og:description" content="Dựng workflow Copilot Studio tự phân loại email CSKH, gọi agent soạn phản hồi, duyệt trên Teams rồi trả lời khách hoặc lưu bản nháp.">
+    <meta property="og:url" content="https://onelabdwp.info.vn/scenarios/cskh-email-router-workflow">
+    <meta property="og:image" content="https://onelabdwp.info.vn/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Thư viện Copilot">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+/* === Reset & Base === */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    /* ---- Core palette: black / white / deep navy ---- */
+    --ink: #0b1420;          /* near-black - header, footer, headings */
+    --ink-soft: #16202c;     /* primary body text */
+    --navy: #0a2a4e;         /* primary brand (deep blue) */
+    --navy-700: #0e3a6b;     /* gradient / hover */
+    --navy-900: #061b33;     /* darkest */
+    --blue: #1c5fb0;         /* interactive accent - links, focus */
+    --blue-strong: #17509a;
+    --blue-tint: #eef4fb;    /* light surface tint */
+    --blue-tint-2: #e0ebf8;
+    --blue-border: #cddef0;
+
+    --white: #ffffff;
+    --bg: #f4f6f9;           /* page background (cool gray) */
+    --surface: #ffffff;      /* cards, panels */
+    --surface-alt: #f8fafc;
+    --text: #16202c;         /* body (~13:1 on white) */
+    --text-secondary: #55606e; /* ~5.4:1 */
+    --text-tertiary: #647080; /* ~4.8:1 on light rows (was #8a94a2, below AA) */
+    --border: #e2e7ee;
+    --border-strong: #ccd5df;
+
+    /* ---- Minor semantic accents ---- */
+    --success: #157a52;
+    --success-tint: #e6f3ec;
+    --warning: #8a5d00;
+    --warning-tint: #fbf3e0;
+
+    /* ---- Elevation ---- */
+    --shadow-sm: 0 1px 2px rgba(11, 20, 32, 0.06);
+    --shadow: 0 2px 10px rgba(11, 20, 32, 0.07);
+    --shadow-md: 0 8px 24px rgba(11, 20, 32, 0.10);
+    --shadow-lg: 0 16px 40px rgba(11, 20, 32, 0.16);
+
+    /* ---- Spacing (8px rhythm) ---- */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-12: 48px;
+
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+
+    --font: 'Be Vietnam Pro', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+    --header-height: 60px;
+
+    /* ---- Back-compat aliases (used by existing rules) ---- */
+    --primary: var(--navy);
+    --primary-dark: var(--navy-900);
+    --primary-light: var(--blue-tint);
+    --accent: var(--blue);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* === Header === */
+.site-header {
+    background: var(--ink);
+    color: #fff;
+    height: var(--header-height);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--sp-6);
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: var(--sp-8);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+.logo svg {
+    color: var(--blue);
+}
+
+.header-nav {
+    display: flex;
+    gap: var(--sp-1);
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.72);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    color: #fff;
+}
+
+.nav-link.active {
+    background: rgba(28, 95, 176, 0.28);
+    color: #fff;
+}
+
+/* === Main === */
+.main-content {
+    flex: 1;
+}
+
+.view {
+    display: none;
+}
+
+.view.active {
+    display: block;
+}
+
+/* === Hero === */
+.hero {
+    position: relative;
+    background: linear-gradient(150deg, var(--navy-900) 0%, var(--navy) 55%, var(--navy-700) 100%);
+    color: #fff;
+    padding: var(--sp-12) var(--sp-6);
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 3px solid var(--blue);
+}
+
+.hero::before {
+    /* subtle blueprint grid */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    pointer-events: none;
+}
+
+.hero > * {
+    position: relative;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(28, 95, 176, 0.25);
+    border: 1px solid rgba(120, 170, 230, 0.45);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: var(--sp-4);
+    font-family: var(--font-mono);
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: var(--sp-3);
+}
+
+.hero-subtitle {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: var(--sp-3);
+    font-family: var(--font-mono);
+    letter-spacing: 0.3px;
+}
+
+.hero-desc {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 680px;
+    margin: 0 auto;
+    line-height: 1.65;
+}
+
+/* === Agenda === */
+.agenda-section {
+    max-width: 1120px;
+    margin: var(--sp-12) auto;
+    padding: 0 var(--sp-6);
+}
+
+.agenda-section h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: var(--sp-6);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.agenda-section h2::before {
+    content: "";
+    width: 4px;
+    height: 22px;
+    background: var(--blue);
+    border-radius: 2px;
+}
+
+.agenda-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.agenda-header {
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    padding: 14px 24px;
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.agenda-row {
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    padding: 15px 24px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s ease;
+}
+
+.agenda-row:last-child {
+    border-bottom: none;
+}
+
+.agenda-row:hover {
+    background: var(--blue-tint);
+}
+
+.agenda-row.break {
+    background: var(--surface-alt);
+    font-style: italic;
+    color: var(--text-tertiary);
+}
+
+.agenda-row.break:hover {
+    background: var(--surface-alt);
+}
+
+.agenda-row .time {
+    font-weight: 700;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+}
+
+.agenda-row .module-name a {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.agenda-row.lab .module-name a {
+    color: var(--blue);
+}
+
+.agenda-row.lab .module-name a::before {
+    content: "LAB";
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: var(--blue);
+    color: #fff;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-right: 8px;
+    vertical-align: middle;
+    font-family: var(--font-mono);
+}
+
+.agenda-row .content-desc {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+/* === Module View === */
+.module-container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - var(--header-height) - 61px);
+}
+
+.module-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: var(--sp-6) 0;
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    padding: 0 var(--sp-6) var(--sp-4);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--sp-3);
+}
+
+.back-link {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.15s ease;
+}
+
+.back-link:hover {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+.module-nav {
+    list-style: none;
+}
+
+.module-nav a {
+    display: block;
+    padding: 11px 24px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-left: 3px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.module-nav a:hover {
+    background: var(--blue-tint);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.module-nav a.active {
+    border-left-color: var(--blue);
+    background: var(--blue-tint);
+    color: var(--navy);
+    font-weight: 700;
+}
+
+/* === Module Content (rendered markdown) === */
+.module-content {
+    padding: var(--sp-12) 56px;
+    max-width: 920px;
+}
+
+.module-content h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: var(--sp-6);
+    color: var(--ink);
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.module-content h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-top: var(--sp-12);
+    margin-bottom: var(--sp-4);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.module-content h2::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    background: var(--blue);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.module-content h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: var(--sp-8);
+    margin-bottom: var(--sp-3);
+    color: var(--navy);
+}
+
+.module-content p {
+    margin-bottom: var(--sp-4);
+    line-height: 1.75;
+    color: var(--ink-soft);
+}
+
+.module-content ul, .module-content ol {
+    margin-bottom: var(--sp-4);
+    padding-left: var(--sp-6);
+}
+
+.module-content li {
+    margin-bottom: var(--sp-2);
+    line-height: 1.7;
+}
+
+.module-content li::marker {
+    color: var(--blue);
+}
+
+.module-content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: var(--sp-8) 0;
+}
+
+.module-content strong {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.module-content blockquote {
+    border-left: 3px solid var(--border-strong);
+    background: var(--surface-alt);
+    padding: var(--sp-4) var(--sp-6);
+    margin: var(--sp-6) 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--text-secondary);
+}
+
+.module-content blockquote p {
+    margin-bottom: 0;
+}
+
+.module-content code {
+    background: var(--blue-tint-2);
+    color: var(--navy);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+    font-family: var(--font-mono);
+}
+
+.module-content pre {
+    background: var(--ink);
+    color: #dde6f0;
+    padding: var(--sp-6);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    margin: var(--sp-6) 0;
+    border: 1px solid var(--navy-900);
+}
+
+.module-content pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+}
+
+/* === Tables === */
+.module-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--sp-6) 0;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.module-content table th {
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.92);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.module-content table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-soft);
+}
+
+.module-content table tr:nth-child(even) td {
+    background: var(--surface-alt);
+}
+
+.module-content table tr:hover td {
+    background: var(--blue-tint);
+}
+
+/* === Prompt Cards === */
+.module-content .prompt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy);
+    border-radius: var(--radius);
+    margin: var(--sp-6) 0;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.module-content .prompt-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--ink);
+    border-bottom: 1px solid var(--navy-900);
+}
+
+.module-content .prompt-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #fff;
+    font-family: var(--font-mono);
+}
+
+.module-content .prompt-label svg {
+    color: var(--blue);
+}
+
+.module-content .prompt-body {
+    padding: var(--sp-4) var(--sp-6);
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+}
+
+.module-content .prompt-body p {
+    margin-bottom: var(--sp-2);
+}
+
+.module-content .prompt-body p:last-child {
+    margin-bottom: 0;
+}
+
+.module-content .prompt-body ol,
+.module-content .prompt-body ul {
+    padding-left: var(--sp-6);
+    margin-bottom: 0;
+}
+
+.module-content .prompt-body li {
+    margin-bottom: var(--sp-2);
+}
+
+/* Copy button */
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+    font-family: var(--font);
+}
+
+.copy-btn:hover {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+}
+
+.copy-btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.copy-btn .icon-check {
+    display: none;
+}
+
+.copy-btn.copied {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+}
+
+.copy-btn.copied .icon-copy {
+    display: none;
+}
+
+.copy-btn.copied .icon-check {
+    display: block;
+}
+
+/* === Tip / Note callouts === */
+.module-content .tip {
+    background: var(--blue-tint);
+    border: 1px solid var(--blue-border);
+    border-left: 3px solid var(--blue);
+    padding: var(--sp-4) var(--sp-6);
+    margin: var(--sp-6) 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--ink-soft);
+}
+
+.module-content .tip::before {
+    content: "TIP";
+    display: block;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--blue-strong);
+    margin-bottom: var(--sp-1);
+    font-family: var(--font-mono);
+}
+
+.module-content .tip p:last-child,
+.module-content .note p:last-child {
+    margin-bottom: 0;
+}
+
+.module-content .note {
+    background: var(--warning-tint);
+    border: 1px solid #ecd9a8;
+    border-left: 3px solid var(--warning);
+    padding: var(--sp-4) var(--sp-6);
+    margin: var(--sp-6) 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--ink-soft);
+}
+
+.module-content .note::before {
+    content: "NOTE";
+    display: block;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--warning);
+    margin-bottom: var(--sp-1);
+    font-family: var(--font-mono);
+}
+
+/* === Images & Figures === */
+.module-content .content-figure {
+    margin: var(--sp-8) 0;
+    text-align: center;
+}
+
+.module-content .content-img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    cursor: zoom-in;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    display: block;
+    margin: 0 auto;
+}
+
+.module-content .content-img:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.module-content .content-figure figcaption {
+    margin-top: var(--sp-3);
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.5;
+}
+
+/* The whole screenshot is a button that opens the full-size view */
+.module-content .zoom-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: zoom-in;
+}
+
+.module-content .zoom-btn:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+    border-radius: var(--radius);
+}
+
+/* === Lightbox === */
+#lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 12, 22, 0.88);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-6);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    cursor: zoom-out;
+}
+
+#lightbox-overlay.open {
+    opacity: 1;
+}
+
+.lightbox-inner {
+    position: relative;
+    max-width: min(94vw, 1425px);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+    cursor: default;
+}
+
+.lightbox-img {
+    max-width: 100%;
+    max-height: 80vh;
+    height: auto;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+    display: block;
+}
+
+.lightbox-caption {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14px;
+    text-align: center;
+    font-style: italic;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: -46px;
+    right: -4px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+}
+
+.lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.lightbox-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* === Footer === */
+.site-footer {
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.55);
+    text-align: center;
+    padding: var(--sp-6);
+    font-size: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* === Responsive === */
+@media (max-width: 900px) {
+    .agenda-header,
+    .agenda-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .agenda-header span:last-child,
+    .agenda-row .content-desc {
+        display: none;
+    }
+
+    .module-container {
+        /* minmax(0, ...) so wide content cannot stretch the page past the screen */
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .module-content {
+        overflow-wrap: anywhere;
+    }
+
+    .module-content table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .module-sidebar {
+        position: relative;
+        height: auto;
+        top: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .module-content {
+        padding: var(--sp-6) var(--sp-4);
+    }
+
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+}
+
+/* === Start button === */
+.hero-actions {
+    margin-top: var(--sp-6);
+    display: flex;
+    justify-content: center;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hero-btn:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* === Breadcrumb (back to the library) === */
+.breadcrumb {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--sp-6);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+}
+
+.breadcrumb-inner li {
+    flex-shrink: 0;
+    line-height: 44px;
+}
+
+/* The current page gives way first: on narrow screens it ends in "..." */
+.breadcrumb-inner [aria-current="page"] {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text-secondary);
+}
+
+.breadcrumb-inner li + li::before {
+    content: "/" / "";
+    margin: 0 var(--sp-2);
+    color: var(--text-secondary);
+}
+
+.breadcrumb-inner a {
+    display: inline-block;
+    font-weight: 600;
+}
+
+/* Links inside running text need more than colour to stand out */
+.module-content p a,
+.module-content li a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Narrow phones: tighten the header so logo and nav fit without sideways scroll */
+@media (max-width: 480px) {
+    .header-inner,
+    .breadcrumb-inner {
+        padding: 0 var(--sp-4);
+    }
+
+    .header-inner {
+        gap: var(--sp-2);
+    }
+
+    /* Let the name wrap when it does not fit beside the nav */
+    .logo {
+        gap: var(--sp-2);
+        font-size: 14px;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+    }
+
+    .logo svg,
+    .header-nav {
+        flex-shrink: 0;
+    }
+
+    .nav-link {
+        padding: var(--sp-2);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+}
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <noscript><style>.module-sources { display: block; }</style></noscript>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Workflow - Copilot Harness</span>
+            </div>
+            <nav class="header-nav" aria-label="Điều hướng chính">
+                <a href="#" class="nav-link active" data-view="home">Trang chủ</a>
+                <a href="#" class="nav-link" data-view="agenda">Nội dung</a>
+            </nav>
+        </div>
+    </header>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol class="breadcrumb-inner">
+            <li><a href="/">Thư viện</a></li>
+            <li aria-current="page">CSKH Email Router - Workflow trên Microsoft Copilot harness</li>
+        </ol>
+    </nav>
+
+    <main class="main-content">
+        <!-- Home / Agenda View -->
+        <div id="home-view" class="view active">
+            <div class="hero">
+                <h1>CSKH Email Router</h1>
+                <p class="hero-desc">Dựng một workflow trong Copilot Studio, chạy trên Microsoft Copilot harness: tự nhận email chăm sóc khách hàng, phân loại bằng AI, gọi agent soạn phản hồi và chờ người duyệt trên Teams trước khi trả lời khách.</p>
+                <div class="hero-actions">
+                    <a class="hero-btn" href="#module-1">Bắt đầu lab →</a>
+                </div>
+            </div>
+
+            <div class="agenda-section">
+                <h2>Nội dung lab</h2>
+                <div class="agenda-table">
+                    <div class="agenda-header">
+                        <span>Phần</span>
+                        <span>Nội dung chính</span>
+                    </div>
+                    <div class="agenda-row" data-module="module-1">
+                        <span class="module-name"><a href="#module-1">Tổng quan và chuẩn bị</a></span>
+                        <span class="content-desc">Mục đích workflow, khác biệt với agent flow, tài khoản, dữ liệu mẫu và Copilot Credits</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-1">
+                        <span class="module-name"><a href="#lab-1">Phần 1 - Tạo workflow và trigger (Bước 1 - 2)</a></span>
+                        <span class="content-desc">Tạo workflow mới trong Copilot Studio, tự chạy khi có email đến</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-2">
+                        <span class="module-name"><a href="#lab-2">Phần 2 - Phân loại email (Bước 3)</a></span>
+                        <span class="content-desc">Thêm node Classify để AI đưa mỗi email vào đúng nhánh xử lý</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-3">
+                        <span class="module-name"><a href="#lab-3">Phần 3 - Nhánh Tra soát giao dịch (Bước 4 - 7)</a></span>
+                        <span class="content-desc">Gọi agent có sẵn, duyệt trên Teams, trả lời khách hoặc gắn cờ email</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-4">
+                        <span class="module-name"><a href="#lab-4">Phần 4 - Nhánh Xác nhận số dư (Bước 8)</a></span>
+                        <span class="content-desc">Tạo agent ngay trong workflow, soạn thư trả lời và lưu thành bản nháp</span>
+                    </div>
+                    <div class="agenda-row lab" data-module="lab-5">
+                        <span class="module-name"><a href="#lab-5">Phần 5 - Publish và kiểm tra (Bước 9 - 10)</a></span>
+                        <span class="content-desc">Sửa lỗi, publish, chạy thử ba trường hợp và xem lại từng lần chạy</span>
+                    </div>
+                    <div class="agenda-row" data-module="wrap">
+                        <span class="module-name"><a href="#wrap">Lưu ý khi áp dụng thực tế</a></span>
+                        <span class="content-desc">Những điểm cần chỉnh trước khi chạy thật và tài liệu tham khảo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Content View -->
+        <div id="module-view" class="view">
+            <div class="module-container">
+                <div class="module-sidebar">
+                    <div class="sidebar-header">
+                        <a href="#" class="back-link">&larr; Quay lại nội dung lab</a>
+                    </div>
+                    <nav class="module-nav" id="module-nav" aria-label="Các phần của lab">
+                        <!-- Populated by JS -->
+                    </nav>
+                </div>
+                <div class="module-content" id="module-content">
+                    <!-- The open part goes here -->
+                </div>
+            </div>
+        </div>
+        <!-- Nội dung từng phần. JavaScript chép phần đang mở vào #module-content; khi tắt JavaScript, khối này hiện ra để vẫn đọc được -->
+        <div id="module-sources" class="module-sources" hidden>
+        <section id="md-module-1" class="module-content"><h1>Tổng quan và chuẩn bị</h1>
+<p>Trong lab này, anh/chị dựng workflow <strong>CSKH Email Router</strong> trong Copilot Studio, chạy trên Microsoft Copilot harness. Workflow tự nhận email chăm sóc khách hàng, phân loại bằng AI, gọi agent soạn phản hồi và chỉ gửi cho khách khi đã có người duyệt.</p>
+<blockquote>
+<p>[!NOTE]
+Các công ty Contoso, Northwind Traders, Tailspin Toys, Fabrikam Bank cùng số tài khoản và mã giao dịch trong lab đều là dữ liệu giả tưởng, chỉ dùng để minh họa.</p>
+</blockquote>
+<h2>Mục đích của workflow</h2>
+<ul>
+<li><strong>When a new email arrives:</strong> nhận email CSKH mới trong Outlook</li>
+<li><strong>Classify:</strong> dùng AI phân loại email thành Tra soát giao dịch, Xác nhận số dư hoặc Else</li>
+<li><strong>Trợ lý tra soát giao dịch:</strong> agent tra cứu giao dịch và soạn phản hồi</li>
+<li><strong>Human review:</strong> người phụ trách duyệt phản hồi trên Teams</li>
+<li><strong>If/Else:</strong> duyệt thì gửi trả lời khách (Reply to email), không duyệt thì gắn cờ email (Flag email)</li>
+<li><strong>Xác nhận số dư:</strong> agent soạn thư trả lời và lưu thành bản nháp, không gửi</li>
+</ul>
+<p><img class="content-img" src="../images/cskh-email-router/overview.webp" alt="Workflow CSKH Email Router hoàn chỉnh trên canvas của Copilot Studio" width="1425" height="840" loading="lazy" decoding="async"></p>
+<h2>Workflow khác gì agent flow</h2>
+<table>
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th>Agent flow</th>
+<th>Workflow (lab này)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Harness</strong></td>
+<td>Standard</td>
+<td>Microsoft Copilot (tên cũ: GitHub Copilot harness)</td>
+</tr>
+<tr>
+<td><strong>Cách khởi chạy</strong></td>
+<td>Agent gọi từ topic</td>
+<td>Email mới đến</td>
+</tr>
+<tr>
+<td><strong>Bước AI</strong></td>
+<td>Run a prompt</td>
+<td>Node Classify và Agent có sẵn trên canvas</td>
+</tr>
+<tr>
+<td><strong>Duyệt bởi người</strong></td>
+<td>Không có</td>
+<td>Node Human review</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Chuẩn bị</h2>
+<ul>
+<li>Tài khoản công ty có quyền dùng Outlook, Teams và Copilot Studio.</li>
+<li>Một thư mục Outlook để nhận email CSKH. Nên tạo rule chuyển email có tiêu đề chứa <code>[CSKH]</code> vào thư mục này, để workflow không chạy với mọi email.</li>
+<li>Hai tài khoản để kiểm tra: một tài khoản gửi email và một tài khoản chạy workflow.</li>
+<li>SharePoint list <code>GiaoDichMau</code> chứa dữ liệu giao dịch mẫu, gồm các cột trong bảng dưới.</li>
+<li>Agent <strong>Trợ lý tra soát giao dịch</strong> đã publish trên Microsoft Copilot harness. Agent này có skill <code>tra-soat-giao-dich</code> và tool SharePoint <strong>Get items</strong> trỏ đến list <code>GiaoDichMau</code>.</li>
+</ul>
+<h3>Các cột của list GiaoDichMau</h3>
+<table>
+<thead>
+<tr>
+<th>Cột</th>
+<th>Kiểu dữ liệu</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Title (mã giao dịch)</td>
+<td>Text</td>
+<td>GD240118</td>
+</tr>
+<tr>
+<td>NgayGD</td>
+<td>Date</td>
+<td>18/11/2026</td>
+</tr>
+<tr>
+<td>SoTaiKhoan</td>
+<td>Text</td>
+<td>1900 2611 0015</td>
+</tr>
+<tr>
+<td>SoTien</td>
+<td>Number</td>
+<td>82500000</td>
+</tr>
+<tr>
+<td>NguoiChuyen</td>
+<td>Text</td>
+<td>Contoso Việt Nam</td>
+</tr>
+<tr>
+<td>NguoiNhan</td>
+<td>Text</td>
+<td>Northwind Traders</td>
+</tr>
+<tr>
+<td>TrangThai</td>
+<td>Text</td>
+<td>Treo</td>
+</tr>
+<tr>
+<td>GhiChu</td>
+<td>Text</td>
+<td>Chờ xử lý tại hệ thống thanh toán</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Copilot Credits cần chuẩn bị</h2>
+<p>Nên có sẵn khoảng <strong>500 credits</strong> trong environment cho mỗi người làm lab. Số này đủ chạy cả ba trường hợp ở <a href="#lab-5/buoc-10-kiem-tra-ket-qua">bước 10</a> ba lần (khoảng 330 đến 408 credits), phần còn lại để test từng node và chạy lại khi lỗi.</p>
+<table>
+<thead>
+<tr>
+<th>Giai đoạn</th>
+<th>Có tốn credit không</th>
+<th>Ước tính</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dựng workflow bằng tay (bước 1 đến 8)</td>
+<td>Không</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Tạo workflow hoặc agent bằng cách mô tả cho AI</td>
+<td>Có</td>
+<td>Chưa đo, lab này không dùng</td>
+</tr>
+<tr>
+<td>Test từng node hoặc chạy cả workflow</td>
+<td>Có, kể cả khi chưa publish</td>
+<td>25 đến 60 mỗi lần chạy cả workflow</td>
+</tr>
+<tr>
+<td>Chạy đủ ba trường hợp ở bước 10, mỗi trường hợp một lần</td>
+<td>Có</td>
+<td>110 đến 136</td>
+</tr>
+<tr>
+<td>Bấm Publish</td>
+<td>Tài liệu Microsoft không liệt kê là thao tác tính phí</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Sau khi publish</td>
+<td>Có, mỗi email vào thư mục là một lần chạy</td>
+<td>Số email x 25 đến 60</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Ví dụ sau khi publish: 20 email mỗi ngày tốn khoảng 500 đến 1.200 credits mỗi ngày. Vì vậy nên giới hạn trigger vào thư mục CSKH, và tắt workflow khi làm xong lab.</p>
+</blockquote>
+</section>
+        <section id="md-lab-1" class="module-content"><h1>Phần 1 - Tạo workflow và trigger</h1>
+<h2>Bước 1: Tạo workflow mới</h2>
+<ol>
+<li><p>Vào Copilot Studio, chọn <strong>Workflows</strong> ở thanh bên trái.</p></li>
+<li><p>Bấm mũi tên cạnh nút <strong>New workflow</strong>, chọn <strong>Workflow</strong>. Không chọn Agent flows, vì đó là loại chạy trên standard harness.</p>
+<p><img class="content-img" src="../images/cskh-email-router/01-new-workflow.webp" alt="Mũi tên cạnh New workflow mở ra hai lựa chọn, chọn Workflow" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Canvas trống mở ra với một node Start. Bấm vào tên <strong>Untitled workflow</strong> ở góc trên bên trái.</p>
+<p><img class="content-img" src="../images/cskh-email-router/01-untitled.webp" alt="Tên Untitled workflow ở góc trên bên trái canvas" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Gõ <strong>CSKH Email Router</strong>, rồi bấm Enter.</p>
+<p><img class="content-img" src="../images/cskh-email-router/01-rename.webp" alt="Đổi tên workflow thành CSKH Email Router" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<hr>
+<h2>Bước 2: Cấu hình trigger When a new email arrives</h2>
+<p><strong>Mục tiêu:</strong> workflow tự chạy mỗi khi có email CSKH mới.</p>
+<ol>
+<li><p>Bấm vào node <strong>Start</strong> (số 1), rồi bấm vào ô <strong>Trigger type</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/02-start.webp" alt="Node Start và ô Trigger type" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Chọn <strong>Connector</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/02-connector.webp" alt="Chọn Connector trong danh sách Trigger type" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Bảng <strong>Select a trigger</strong> mở ra. Chọn <strong>Office 365 Outlook</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/02-outlook.webp" alt="Chọn Office 365 Outlook trong bảng Select a trigger" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Chọn <strong>When a new email arrives</strong>. Nếu được yêu cầu đăng nhập, dùng tài khoản công ty.</p>
+<p><img class="content-img" src="../images/cskh-email-router/02-new-email.webp" alt="Chọn trigger When a new email arrives" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p><strong>Advanced parameters</strong> đã điền sẵn giá trị mặc định: Include attachments là false, Folder là Inbox, Importance là Any, Only with attachments là false. Chỉ cần đổi thư mục: ở <strong>Folder</strong>, bấm <strong>Change</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/02-folder-change.webp" alt="Nút Change cạnh ô Folder" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Bấm đúp vào thư mục nhận email CSKH đã chuẩn bị. Bấm một lần thì thư mục chưa được chọn.</p>
+<p><img class="content-img" src="../images/cskh-email-router/02-folder-pick.webp" alt="Bấm đúp để chọn thư mục, hình minh họa dùng Inbox" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Nếu đội CSKH dùng hộp thư chung, chọn trigger <strong>When a new email arrives in a shared mailbox</strong>.</p>
+</blockquote>
+</section>
+        <section id="md-lab-2" class="module-content"><h1>Phần 2 - Phân loại email</h1>
+<h2>Bước 3: Thêm node Classify để phân loại email</h2>
+<p><strong>Mục tiêu:</strong> mỗi email đi vào đúng nhánh xử lý.</p>
+<ol>
+<li><p>Bấm dấu <strong>+</strong> sau node trigger.</p>
+<p><img class="content-img" src="../images/cskh-email-router/03-add.webp" alt="Dấu + sau node When a new email arrives" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Chọn <strong>Classify</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/03-classify.webp" alt="Chọn Classify trong bảng Add" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Input to classify</strong>, gõ phần chữ (số 1). Đến chỗ có ngoặc vuông thì bấm biểu tượng sấm sét (số 2) để chèn giá trị, không gõ tay. Nội dung đầy đủ:</p>
+<blockquote data-copy-label="Input to classify">
+<p><strong>Input to classify:</strong></p>
+<p>Phân loại email dựa trên:<br>
+Người gửi: [From]<br>
+Tiêu đề: [Subject]<br>
+Nội dung: [Body]</p>
+</blockquote>
+<p><img class="content-img" src="../images/cskh-email-router/03-input.webp" alt="Ô Input to classify và biểu tượng sấm sét để chèn giá trị" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Trong danh sách mở ra, chọn <strong>From</strong> thuộc When a new email arrives. Làm tương tự với <strong>Subject</strong> và <strong>Body</strong>. Sau mỗi lần chèn, bấm lại vào cuối ô rồi mới gõ tiếp.</p>
+<p><img class="content-img" src="../images/cskh-email-router/03-dynamic-from.webp" alt="Chọn From trong danh sách giá trị của trigger" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Categories</strong> đã có sẵn Category 1 và Category 2. Bấm vào tên để đổi (số 1), rồi nhập mô tả vào ô bên dưới (số 2). Không cần bấm Add category.</p>
+<table>
+<thead>
+<tr>
+<th>Tên nhóm</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tra soát giao dịch</td>
+<td>Email khiếu nại hoặc yêu cầu kiểm tra một giao dịch cụ thể, ví dụ tiền chuyển chưa đến, bị trừ tiền sai, giao dịch lỗi.</td>
+</tr>
+<tr>
+<td>Xác nhận số dư</td>
+<td>Email yêu cầu thư xác nhận số dư hoặc sao kê tài khoản, ví dụ để phục vụ kiểm toán.</td>
+</tr>
+</tbody></table>
+<p><img class="content-img" src="../images/cskh-email-router/03-categories.webp" alt="Đổi tên và nhập mô tả cho từng nhóm" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Kiểm tra lại, node Classify hoàn chỉnh như hình.</p>
+<p><img class="content-img" src="../images/cskh-email-router/03-done.webp" alt="Node Classify hoàn chỉnh với hai nhóm và nhánh Else" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Email không thuộc hai nhóm trên sẽ đi vào nhánh <strong>Else</strong> do hệ thống tự tạo. AI phân loại dựa trên phần mô tả, nên mô tả cần có ví dụ cụ thể.</p>
+</blockquote>
+</section>
+        <section id="md-lab-3" class="module-content"><h1>Phần 3 - Nhánh Tra soát giao dịch</h1>
+<h2>Bước 4: Gọi agent có sẵn</h2>
+<p><strong>Mục tiêu:</strong> agent tra cứu mã giao dịch trong SharePoint và soạn phản hồi.</p>
+<ol>
+<li><p>Bấm vào node Classify (số 1), rồi bấm dấu <strong>+</strong> cạnh nhánh <strong>Tra soát giao dịch</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/04-add.webp" alt="Dấu + cạnh nhánh Tra soát giao dịch" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Chọn <strong>Agent</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/04-agent.webp" alt="Chọn Agent trong bảng Add" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Bấm vào ô <strong>Agent</strong> (số 1), chọn <strong>Trợ lý tra soát giao dịch</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/04-pick-agent.webp" alt="Chọn agent Trợ lý tra soát giao dịch đã publish" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Message</strong>, gõ "Email từ", bấm biểu tượng sấm sét (số 1), chọn <strong>From</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/04-message-from.webp" alt="Chèn From vào ô Message" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Gõ tiếp "Nội dung:", bấm biểu tượng sấm sét, tìm "body" (số 1), chọn <strong>Body</strong> (số 2). Không chọn Body Preview vì giá trị này chỉ có phần đầu của email.</p>
+<p><img class="content-img" src="../images/cskh-email-router/04-message-body.webp" alt="Tìm và chọn Body, không chọn Body Preview" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Bấm vào tên node ở đầu bảng cấu hình, đổi thành <strong>Trợ lý tra soát giao dịch</strong> (số 1). Kiểm tra Message (số 2) và <strong>Output</strong> là Text response (số 3). Sau đó bấm dấu <strong>+</strong> sau node này để sang bước 5 (số 4).</p>
+<p><img class="content-img" src="../images/cskh-email-router/04-done.webp" alt="Node Trợ lý tra soát giao dịch hoàn chỉnh" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<hr>
+<h2>Bước 5: Thêm Human review để duyệt phản hồi</h2>
+<p><strong>Mục tiêu:</strong> không có email nào ở nhánh này gửi cho khách khi chưa có người duyệt.</p>
+<ol>
+<li><p>Trong bảng Add vừa mở, chọn <strong>Human review</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-human-review.webp" alt="Chọn Human review trong bảng Add" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Nếu Connection hiện <strong>Not connected</strong>, bấm vào đó (số 1), chọn <strong>Create new connection</strong> (số 2). Nếu đã có connection thì bỏ qua thao tác 2 và 3.</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-connection.webp" alt="Tạo connection mới cho Human review" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Giữ nguyên giá trị mặc định, bấm <strong>Create</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-create.webp" alt="Giữ giá trị mặc định và bấm Create" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Title</strong>, nhập "Duyệt phản hồi tra soát" (số 1). Ở <strong>Message</strong>, bấm biểu tượng sấm sét (số 2), chọn <strong>Result</strong> của node Trợ lý tra soát giao dịch (số 3).</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-title-message.webp" alt="Nhập Title và chèn Result vào Message" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Assigned to</strong>, gõ tên người duyệt (số 1), chọn đúng người trong danh sách (số 2). Khi làm lab, anh/chị chọn chính mình.</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-assigned.webp" alt="Chọn người duyệt ở ô Assigned to" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p><strong>Channel</strong> mặc định là Outlook. Bấm vào ô này (số 1), chọn <strong>Teams</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-channel.webp" alt="Đổi Channel từ Outlook sang Teams" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Inputs</strong>, bấm <strong>Add an input</strong>, chọn <strong>Yes/No</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-yes-no.webp" alt="Chọn kiểu input Yes/No" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Xóa câu mặc định "Please select yes or no", nhập "Duyệt" (số 1). Sau đó bấm dấu <strong>+</strong> sau node Human review để sang bước 6 (số 2). Trong hình có sẵn các node phía sau vì ảnh được chụp lại khi workflow đã hoàn chỉnh.</p>
+<p><img class="content-img" src="../images/cskh-email-router/05-done.webp" alt="Nhập Duyệt cho input Yes/No, rồi bấm dấu + sau Human review" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Workflow tạm dừng ở bước này cho đến khi có người trả lời. Nếu giao cho nhiều người, câu trả lời đầu tiên được dùng.</p>
+</blockquote>
+<hr>
+<h2>Bước 6: Thêm If/Else để rẽ nhánh theo kết quả duyệt</h2>
+<ol>
+<li><p>Trong bảng Add, gõ "if" (số 1), chọn <strong>If/Else</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/06-if-else.webp" alt="Tìm và chọn If/Else" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Property</strong>, bấm biểu tượng sấm sét (số 1). Dưới Human review, chọn mục có chữ <strong>Duyệt</strong> (số 2). Mục này hiện tên là "No" do giao diện cắt chữ "Yes/No", nhưng vẫn là kết quả duyệt.</p>
+<p><img class="content-img" src="../images/cskh-email-router/06-property.webp" alt="Chọn kết quả Duyệt của Human review làm Property" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p><strong>Operator</strong> giữ là Equals. Ở <strong>Value</strong>, gõ "Yes" (số 1). Sau đó bấm dấu <strong>+</strong> cạnh nhánh <strong>If</strong> để sang bước 7 (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/06-value.webp" alt="Nhập Yes ở ô Value, rồi bấm dấu + cạnh nhánh If" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<hr>
+<h2>Bước 7: Trả lời khách hoặc gắn cờ email</h2>
+<h3>Nhánh If: Reply to email</h3>
+<ol>
+<li><p>Trong bảng Add, gõ "reply to email" (số 1), chọn <strong>Reply to email</strong> thuộc Office 365 Outlook (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/07-reply.webp" alt="Tìm và chọn Reply to email của Office 365 Outlook" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Bấm vào node Reply to email (số 1). Ở <strong>Message ID</strong>, bấm vào gợi ý <strong>Message Id</strong> ngay dưới ô (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/07-reply-message-id.webp" alt="Gợi ý Message Id dưới ô Message ID" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Kéo xuống ô <strong>Body</strong>, bấm biểu tượng sấm sét (số 1), chọn <strong>Result</strong> của node Trợ lý tra soát giao dịch (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/07-reply-body.webp" alt="Chèn Result của agent vào Body" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Để trống <strong>To, CC, BCC, Subject</strong>, hệ thống trả lời đúng người gửi với tiêu đề gốc. Node hoàn chỉnh như hình.</p>
+<p><img class="content-img" src="../images/cskh-email-router/07-reply-done.webp" alt="Node Reply to email hoàn chỉnh" width="1425" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<h3>Nhánh Else: Flag email</h3>
+<ol>
+<li><p>Bấm vào node If/Else, rồi bấm dấu <strong>+</strong> cạnh nhánh <strong>Else</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/07-else-add.webp" alt="Dấu + cạnh nhánh Else của If/Else" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Gõ "flag email" (số 1), chọn <strong>Flag email</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/07-flag.webp" alt="Tìm và chọn Flag email" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Bấm vào node Flag email (số 1), rồi bấm vào gợi ý <strong>Message Id</strong> (số 2). Email không được duyệt sẽ có cờ trong Outlook để nhân viên xử lý thủ công.</p>
+<p><img class="content-img" src="../images/cskh-email-router/07-flag-message-id.webp" alt="Gợi ý Message Id của node Flag email" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+</section>
+        <section id="md-lab-4" class="module-content"><h1>Phần 4 - Nhánh Xác nhận số dư</h1>
+<h2>Bước 8: Tạo agent ngay trong workflow</h2>
+<p><strong>Mục tiêu:</strong> soạn sẵn thư trả lời và lưu vào Drafts, nhân viên kiểm tra rồi tự gửi.</p>
+<ol>
+<li><p>Bấm vào node Classify (số 1), rồi bấm dấu <strong>+</strong> cạnh nhánh <strong>Xác nhận số dư</strong> (số 2). Trong bảng Add, chọn <strong>Agent</strong> như ở bước 4.</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-add.webp" alt="Dấu + cạnh nhánh Xác nhận số dư" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Bấm vào tên node, đổi thành <strong>Xác nhận số dư</strong> (số 1). Ô <strong>Agent</strong> giữ là New agent for this workflow (số 2). Bấm vào ô model đang là <strong>Auto</strong> (số 3).</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-name-model.webp" alt="Đổi tên node, giữ New agent for this workflow và mở ô model" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Chọn <strong>Claude Opus 5.5</strong>, là model dùng trong bài.</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-model.webp" alt="Chọn model Claude Opus 5.5" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Instructions</strong>, gõ phần chữ (số 1). Đến chỗ có ngoặc vuông thì bấm biểu tượng sấm sét (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-instructions.webp" alt="Ô Instructions và biểu tượng sấm sét" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Chọn <strong>From</strong> thuộc When a new email arrives. Làm tương tự với <strong>Body</strong> và <strong>Subject</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-dynamic-from.webp" alt="Chọn From để chèn vào Instructions" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Nhập đủ nội dung dưới đây. Hình bên dưới là Instructions sau khi hoàn chỉnh.</p>
+<blockquote data-copy-label="Instructions">
+<p><strong>Instructions:</strong></p>
+<p>Khách hàng [From] yêu cầu xác nhận số dư với nội dung: [Body]<br>
+Soạn email trả lời bằng tiếng Việt: cảm ơn khách hàng, xác nhận đã tiếp nhận, liệt kê thông tin còn thiếu (số tài khoản, ngày chốt số dư, mục đích sử dụng), hẹn trả thư trong 2 ngày làm việc.<br>
+Sau đó dùng tool "Draft an email message" để lưu email thành bản nháp:<br>
+- To: địa chỉ email của khách hàng ở trên<br>
+- Subject: Re: [Subject]<br>
+- Body: nội dung email vừa soạn<br>
+Tuyệt đối không gửi email.</p>
+</blockquote>
+<p><img class="content-img" src="../images/cskh-email-router/08-instructions-done.webp" alt="Instructions hoàn chỉnh của agent Xác nhận số dư" width="1425" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Ở <strong>Tools</strong>, agent mới có sẵn tool <strong>Work IQ</strong>. Bấm dấu <strong>X</strong> để bỏ tool này (số 1), rồi bấm dấu <strong>+</strong> (số 2).</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-tools.webp" alt="Bỏ tool Work IQ và bấm dấu + để thêm tool" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Gõ "Draft an email message" (số 1), chọn <strong>Draft an email message</strong> thuộc Office 365 Outlook (số 2). Không chọn Send an email nằm ngay bên cạnh.</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-draft-tool.webp" alt="Tìm và chọn tool Draft an email message" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Kiểm tra connection đúng tài khoản, bấm <strong>Add</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-draft-add.webp" alt="Kiểm tra connection rồi bấm Add" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Kiểm tra lại: Tools chỉ còn Draft an email message (số 1), <strong>Request human assistance</strong> tắt (số 2), <strong>Web search</strong> tắt (số 3), <strong>Output</strong> là Text response (số 4).</p>
+<p><img class="content-img" src="../images/cskh-email-router/08-check.webp" alt="Bốn mục cần kiểm tra của agent Xác nhận số dư" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Agent chỉ được cấp tool tạo bản nháp, không có tool gửi email. Đây là lớp bảo vệ chắc hơn so với chỉ dặn trong Instructions.</p>
+</blockquote>
+</section>
+        <section id="md-lab-5" class="module-content"><h1>Phần 5 - Publish và kiểm tra</h1>
+<h2>Bước 9: Kiểm tra lỗi và Publish</h2>
+<ol>
+<li><p>Bấm <strong>Review</strong> để kiểm tra lỗi (số 1). Khi không còn lỗi, bấm biểu tượng <strong>Save</strong> (số 2), rồi bấm <strong>Publish</strong> (số 3). Trạng thái cạnh tên workflow chuyển từ Draft thành <strong>Published</strong>.</p>
+<p><img class="content-img" src="../images/cskh-email-router/09-publish.webp" alt="Thứ tự bấm Review, Save và Publish" width="1423" height="840" loading="lazy" decoding="async"></p></li>
+<li><p>Nếu còn lỗi, nút Publish bị mờ và Review hiện số lỗi. Bấm Review để xem node cần sửa.</p>
+<p><img class="content-img" src="../images/cskh-email-router/09-review-error.webp" alt="Ví dụ lỗi: Human review chưa có connection" width="1425" height="840" loading="lazy" decoding="async"></p></li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+Chỉ owner của workflow mới publish và chạy thử được.</p>
+</blockquote>
+<hr>
+<h2>Bước 10: Kiểm tra kết quả</h2>
+<p>Dùng tài khoản thứ hai gửi email đến hộp thư chạy workflow, rồi mở tab <strong>Activity</strong> để xem từng lần chạy.</p>
+<blockquote>
+<p>[!NOTE]
+Không gửi từ chính hộp thư chạy workflow, vì email trả lời quay lại hộp thư có thể kích hoạt workflow lần nữa.</p>
+</blockquote>
+<h3>Trường hợp 1: Tra soát, được duyệt</h3>
+<blockquote data-copy-label="Tiêu đề email">
+<p><strong>Tiêu đề email:</strong></p>
+<p>[CSKH] Giao dịch chuyển tiền chưa đến tài khoản nhận</p>
+</blockquote>
+<blockquote data-copy-label="Nội dung email">
+<p><strong>Nội dung email:</strong></p>
+<p>Kính gửi Quý Ngân hàng,<br>
+Ngày 18/11 công ty chúng tôi đã chuyển 82.500.000 đ cho Công ty Northwind Traders, mã giao dịch GD240118. Đến nay bên nhận vẫn chưa nhận được tiền. Đề nghị ngân hàng kiểm tra giúp.<br>
+Trân trọng,<br>
+Kế toán trưởng, Công ty Contoso Việt Nam</p>
+</blockquote>
+<p>Trên Teams, chọn <strong>Yes</strong>.</p>
+<p><strong>Kết quả mong đợi:</strong> workflow đi nhánh If và khách nhận được email trả lời.</p>
+<p><img class="content-img" src="../images/cskh-email-router/10-approved.webp" alt="Lần chạy được duyệt: workflow đi nhánh If và chạy Reply to email" width="1425" height="840" loading="lazy" decoding="async"></p>
+<p>Bấm vào node Trợ lý tra soát giao dịch, chọn <strong>Run details</strong> để xem agent đã dùng skill, tool nào và nội dung phản hồi.</p>
+<p><img class="content-img" src="../images/cskh-email-router/10-run-details.webp" alt="Run details cho thấy agent dùng skill tra-soat-giao-dich và tool Get items" width="1425" height="840" loading="lazy" decoding="async"></p>
+<h3>Trường hợp 2: Tra soát, không được duyệt</h3>
+<p>Gửi lại email như trên, chọn <strong>No</strong> trên Teams.</p>
+<p><strong>Kết quả mong đợi:</strong> workflow đi nhánh Else, email được gắn cờ, khách không nhận được gì.</p>
+<p><img class="content-img" src="../images/cskh-email-router/10-rejected.webp" alt="Lần chạy không được duyệt: workflow đi nhánh Else và chạy Flag email" width="1425" height="840" loading="lazy" decoding="async"></p>
+<h3>Trường hợp 3: Xác nhận số dư</h3>
+<blockquote data-copy-label="Tiêu đề email">
+<p><strong>Tiêu đề email:</strong></p>
+<p>[CSKH] Đề nghị cấp thư xác nhận số dư</p>
+</blockquote>
+<blockquote data-copy-label="Nội dung email">
+<p><strong>Nội dung email:</strong></p>
+<p>Kính gửi Quý Ngân hàng,<br>
+Công ty Tailspin Toys đề nghị ngân hàng cấp thư xác nhận số dư tài khoản thanh toán để phục vụ kiểm toán cuối năm.<br>
+Trân trọng,<br>
+Phòng Tài chính, Công ty Tailspin Toys</p>
+</blockquote>
+<p><strong>Kết quả mong đợi:</strong> có một bản nháp trong thư mục Drafts của Outlook, không có email nào được gửi.</p>
+<p><img class="content-img" src="../images/cskh-email-router/10-draft.webp" alt="Agent Xác nhận số dư đã dùng tool Draft an email message để lưu bản nháp" width="1425" height="840" loading="lazy" decoding="async"></p>
+<blockquote>
+<p>[!NOTE]
+Làm xong lab, nhớ tắt workflow để không tiếp tục tốn Copilot Credits.</p>
+</blockquote>
+</section>
+        <section id="md-wrap" class="module-content"><h1>Lưu ý khi áp dụng thực tế</h1>
+<h2>Cần chỉnh trước khi chạy thật</h2>
+<ul>
+<li><strong>Dòng tóm tắt nội bộ bị gửi cho khách.</strong> Trong lần chạy mẫu, phản hồi của agent bắt đầu bằng "Tóm tắt: GD240118 - trạng thái Treo..." và Reply to email gửi nguyên nội dung này. Nên tách phần tóm tắt khỏi phần thư gửi khách.</li>
+<li><strong>Cột NgayGD phải đúng kiểu ngày.</strong> Ở dữ liệu mẫu, cột này đang trả về năm 1900, nên agent phải lấy ngày từ email của khách. Cần nhập lại dữ liệu trước khi demo.</li>
+<li><strong>Nhánh Else của Classify chưa có bước xử lý.</strong> Email ngoài hai nhóm sẽ không được ai nhận. Nên thêm Flag email hoặc chuyển tiếp cho đội CSKH.</li>
+<li><strong>Success criteria đang bật nhưng chưa có tiêu chí.</strong> Nên thêm tiêu chí, ví dụ "Email được lưu thành bản nháp và không được gửi".</li>
+<li><strong>Workflow dùng Copilot Credits.</strong> Mỗi email tốn khoảng 25 đến 60 credits, xem bảng ước tính ở phần <a href="#module-1/copilot-credits-can-chuan-bi">Copilot Credits cần chuẩn bị</a>. Trước khi chạy thật, nên đo lại với email thực tế rồi nhân với số email mỗi tháng.</li>
+</ul>
+<hr>
+<h2>Tài liệu tham khảo</h2>
+<ul>
+<li><a href="https://microsoft.github.io/agent-academy/recruit-nextgen/07-automate-with-workflows/">Mission 07: Automate with Workflows, Agent Academy</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/workflows-experience/classify-node-workflow">Add a classify node to a workflow, Microsoft Learn</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/workflows-experience/flows-request-for-information">Request information from human review in workflows, Microsoft Learn</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/workflows-credit-consumption">Plan cost and credit consumption for workflows, Microsoft Learn</a></li>
+</ul>
+</section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>SoftwareOne Vietnam Co. Ltd - CSKH Email Router Lab &copy; 2026</p>
+    </footer>
+
+    <script>
+// Danh sách module; nội dung mỗi module là HTML trong <section id="md-<key>"> (khối #module-sources)
+const modules = {
+    'module-1': { title: 'Tổng quan và chuẩn bị' },
+    'lab-1': { title: 'Phần 1 - Tạo workflow và trigger' },
+    'lab-2': { title: 'Phần 2 - Phân loại email' },
+    'lab-3': { title: 'Phần 3 - Nhánh Tra soát giao dịch' },
+    'lab-4': { title: 'Phần 4 - Nhánh Xác nhận số dư' },
+    'lab-5': { title: 'Phần 5 - Publish và kiểm tra' },
+    'wrap': { title: 'Lưu ý khi áp dụng thực tế' }
+};
+
+// Tải và hiển thị một module
+async function loadModule(key, section) {
+    const mod = modules[key];
+    if (!mod) return;
+    const content = document.getElementById('module-content');
+
+    try {
+        const block = document.getElementById(`md-${key}`);
+        if (!block) throw new Error(`Thiếu khối md-${key}`);
+        // Nội dung đã là HTML
+        content.innerHTML = block.innerHTML;
+        processCustomBlocks(content);
+    } catch (err) {
+        content.innerHTML = `<blockquote class="note"><p>Không tải được nội dung <code>md-${key}</code>.</p><p>${escapeHtml(err.message)}</p></blockquote>`;
+    }
+
+    updateSidebar(key);
+    showView('module');
+    // Cuộn tức thì (CSS smooth scroll bị ngắt khi vừa đổi nội dung), chừa chỗ cho header cố định
+    const target = section && document.getElementById(section);
+    const top = target ? target.getBoundingClientRect().top + window.scrollY - 80 : 0;
+    window.scrollTo({ top, behavior: 'instant' });
+}
+
+// Chuyển blockquote đặc biệt thành thẻ TIP / NOTE / nội dung có nút sao chép
+function processCustomBlocks(content) {
+    content.querySelectorAll('h2, h3').forEach(h => { h.id = slugify(h.textContent); });
+
+    content.querySelectorAll('blockquote').forEach(bq => {
+        const html = bq.innerHTML;
+        if (bq.dataset.copyLabel) {
+            // Đoạn đầu chỉ là nhãn, dùng khi tắt JavaScript
+            bq.firstElementChild.remove();
+            bq.outerHTML = buildCopyCard(bq.dataset.copyLabel, bq.innerHTML.trim(), bq.textContent.trim());
+        } else if (html.includes('[!TIP]')) {
+            bq.className = 'tip';
+            bq.innerHTML = html.replace('[!TIP]', '').trim();
+        } else if (html.includes('[!NOTE]')) {
+            bq.className = 'note';
+            bq.innerHTML = html.replace('[!NOTE]', '').trim();
+        }
+    });
+
+    // Ảnh: bọc trong <figure>, chú thích lấy từ alt, bấm vào để phóng to
+    content.querySelectorAll('img').forEach(img => {
+        const figure = document.createElement('figure');
+        figure.className = 'content-figure';
+        img.parentElement.replaceWith(figure);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'zoom-btn';
+        button.title = 'Nhấn để phóng to';
+        button.appendChild(img);
+        button.addEventListener('click', () => openLightbox(img, button));
+
+        const caption = document.createElement('figcaption');
+        caption.textContent = img.alt;
+        figure.append(button, caption);
+    });
+}
+
+// Thẻ nội dung có nút sao chép
+function buildCopyCard(label, innerHtml, plainText) {
+    return `<div class="prompt-card">
+        <div class="prompt-card-header">
+            <span class="prompt-label">${escapeHtml(label)}</span>
+            <button class="copy-btn" data-copy="${escapeAttr(plainText)}" aria-label="Sao chép ${escapeAttr(label)}">
+                <span class="copy-label">Sao chép</span>
+            </button>
+        </div>
+        <div class="prompt-body">${innerHtml}</div>
+    </div>`;
+}
+
+// Xem ảnh ở kích thước đầy đủ; đóng bằng nút, phím Esc hoặc bấm ra ngoài
+function openLightbox(img, opener) {
+    const overlay = document.createElement('div');
+    overlay.id = 'lightbox-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', img.alt);
+    overlay.innerHTML = `<div class="lightbox-inner">
+        <button type="button" class="lightbox-close" aria-label="Đóng">&times;</button>
+        <img src="${escapeAttr(img.src)}" alt="${escapeAttr(img.alt)}" class="lightbox-img">
+        <p class="lightbox-caption">${escapeHtml(img.alt)}</p>
+    </div>`;
+    document.body.appendChild(overlay);
+
+    const closeButton = overlay.querySelector('.lightbox-close');
+    const close = () => {
+        document.removeEventListener('keydown', onKey);
+        window.removeEventListener('hashchange', close);
+        overlay.remove();
+        opener.focus();
+    };
+    const onKey = e => {
+        if (e.key === 'Escape') close();
+        // Nút đóng là phần tử duy nhất nhận focus trong hộp thoại
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            closeButton.focus();
+        }
+    };
+    overlay.addEventListener('click', e => {
+        if (e.target === overlay || e.target === closeButton) close();
+    });
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('hashchange', close);
+    closeButton.focus();
+    requestAnimationFrame(() => overlay.classList.add('open'));
+}
+
+// Sao chép nội dung (dùng event delegation)
+document.addEventListener('click', async e => {
+    const btn = e.target.closest('.copy-btn');
+    if (!btn) return;
+    const text = btn.dataset.copy;
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+    }
+    btn.classList.add('copied');
+    btn.querySelector('.copy-label').textContent = 'Đã sao chép!';
+    setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.querySelector('.copy-label').textContent = 'Sao chép';
+    }, 2000);
+});
+
+function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function escapeAttr(str) {
+    return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\n/g, '&#10;');
+}
+
+function updateSidebar(activeKey) {
+    document.getElementById('module-nav').innerHTML = Object.entries(modules)
+        .map(([key, mod]) => `<a href="#${key}" class="${key === activeKey ? 'active' : ''}">${mod.title}</a>`)
+        .join('');
+}
+
+function showView(name) {
+    document.getElementById('home-view').classList.toggle('active', name === 'home');
+    document.getElementById('module-view').classList.toggle('active', name === 'module');
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('active', name === 'home' && link.dataset.view === 'home');
+    });
+}
+
+// Điều hướng bằng hash: #lab-1 mở một phần, #lab-1/<mục> mở phần đó và cuộn tới mục đó
+function route() {
+    const [key, section] = location.hash.replace('#', '').split('/');
+    if (modules[key]) loadModule(key, section);
+    else showView('home');
+}
+
+// "Bước 10: Kiểm tra kết quả" -> "buoc-10-kiem-tra-ket-qua"
+function slugify(text) {
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        history.pushState(null, '', location.pathname);
+        showView('home');
+        if (link.dataset.view === 'agenda') document.querySelector('.agenda-section').scrollIntoView();
+        else window.scrollTo(0, 0);
+    });
+});
+
+window.addEventListener('hashchange', route);
+route();
+    </script>
+</body>
+</html>
