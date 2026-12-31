@@ -154,6 +154,10 @@ interface Scenario {
 - **Thêm metadata** như mẫu ở trên.
 - **Đổi phông chữ** trong `<style>` của kịch bản sang Be Vietnam Pro.
 - File này **không đi qua Astro** (nằm trong `public/`), nên không dùng được component hay TypeScript của trang thư viện. Đây là chủ ý, để file luôn đứng độc lập.
+- **Nút "In / Lưu PDF"** (thêm 2026-12-25, có ở cả hai kịch bản) nằm ngay dưới tiêu đề của từng lab và từng phần:
+  - Bấm nút thì trang tải đủ ảnh của phần đang mở (chờ tối đa 15 giây), rồi gọi `window.print()`. Người đọc chọn máy in hoặc "Lưu dưới dạng PDF". Tên file gợi ý là tên lab.
+  - Style `@media print` chỉ giữ nội dung phần đang mở, khổ A4, đọc được cả khi tắt "Đồ họa nền".
+  - Kịch bản mới muốn có nút này thì chép khối code và style in từ một kịch bản có sẵn, vì mỗi kịch bản là một file độc lập.
 - Thiết kế lại trang tổng quan của lab theo artboard "Kịch bản" (khối chuẩn bị, lịch trình, use-case nhóm theo ứng dụng) là **giai đoạn 2**, không làm trong đợt này.
 
 ## Commands
@@ -258,7 +262,7 @@ Quy tắc:
 | Unit | Vitest | `catalog.ts`: `normalize`, `matchesQuery` (có dấu, không dấu, nhiều từ, chuỗi rỗng, `đ`), `sortScenarios` (theo `order` rồi theo tên), `formatDuration` (45 → "45 phút", 120 → "2 giờ", 160 → "2 giờ 40 phút") |
 | Kiểu | `astro check` | 0 lỗi, 0 cảnh báo |
 | Build | `npm run build` trên repo thật | Ra đúng 1 kịch bản (Hands-on Lab); `dist/scenarios/m365-copilot-hands-on-lab.html` giống hệt file nguồn; exit code khác 0 khi metadata hỏng |
-| E2E | Playwright | Thư viện: tìm kiếm, trạng thái rỗng, không cuộn ngang ở 375px, vùng bấm ≥ 44px, tắt JS vẫn thấy danh sách. Kịch bản: 9 phần mở được, nút sao chép prompt, breadcrumb về `/`. Không có lỗi console |
+| E2E | Playwright | Thư viện: tìm kiếm, trạng thái rỗng, không cuộn ngang ở 375px, vùng bấm ≥ 44px, tắt JS vẫn thấy danh sách. Kịch bản: 9 phần mở được, nút sao chép prompt, nút in của từng phần, breadcrumb về `/`. Không có lỗi console |
 | Accessibility | @axe-core/playwright | Không có vi phạm mức `serious` hoặc `critical` trên `/` và trang kịch bản |
 | Thủ công | Trình duyệt | So sánh trang lab cũ và mới cạnh nhau; đối chiếu trang thư viện với bản thiết kế |
 | CI | GitHub Actions + Workers Builds | Build fail (`astro check`, schema metadata) thì Workers Builds không deploy. Unit test và E2E chỉ chạy trên GitHub Actions, **không chặn deploy**: phải chờ check "Test and Build" của PR pass rồi mới merge |
